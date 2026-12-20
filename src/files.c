@@ -2543,7 +2543,7 @@ bool show_file(cptr name, cptr what, int line)
     return (ch != '?');
 }
 
-static void show_help_screen(int i)
+static void show_help_screen_en(int i)
 {
     int row, col, col2;
 
@@ -2697,6 +2697,9 @@ static void show_help_screen(int i)
         row++;
         c_put_str(TERM_WHITE, " Q", row, col);
         c_put_str(TERM_SLATE, "abort current game", row, col + 3);
+        row++;
+        c_put_str(TERM_WHITE, "^l", row, col);
+        c_put_str(TERM_SLATE, "switch language", row, col + 3);
         row++;
 
         break;
@@ -2990,6 +2993,423 @@ static void show_help_screen(int i)
     }
 }
 
+
+
+static void show_help_screen_zh(int i)
+{
+    int row, col, col2;
+
+    switch (i)
+    {
+    case 1:
+    {
+        row = 3;
+        col = 3;
+        col2 = 11;
+
+        c_put_str(TERM_L_WHITE + TERM_SHADE, "\322\306\266\257\265\310", 1, 2);
+
+        c_put_str(TERM_WHITE, "7 8 9", 3, 3);
+        c_put_str(TERM_SLATE, " \\|/ ", 4, 3);
+        c_put_str(TERM_WHITE, "4 5 6", 5, 3);
+        c_put_str(TERM_SLATE, "-", 5, 4);
+        c_put_str(TERM_SLATE, "-", 5, 6);
+        c_put_str(TERM_SLATE, " /|\\ ", 6, 3);
+        c_put_str(TERM_WHITE, "1 2 3", 7, 3);
+
+        c_put_str(TERM_SLATE, "\312\271\323\303\312\375\327\326\274\374\273\362\267\275\317\362\274\374", 3, 11);
+        c_put_str(TERM_SLATE, "\322\306\266\257\241\242\271\245\273\367\273\362\277\252\303\305", 4, 11);
+        c_put_str(TERM_SLATE, "\243\250\277\311\304\334\320\350\322\252 NumLock\243\251", 5, 11);
+        c_put_str(TERM_SLATE, "\260\264 5 \273\362 z \265\310\264\375\322\273\273\330\272\317\243\250\262\242\313\321\313\367\243\251", 7, 11);
+
+        row = 9;
+        c_put_str(TERM_SLATE, "\260\264\327\241 Shift \273\362\260\264 . \301\254\320\370\322\306\266\257", row, 3);
+        row++;
+        c_put_str(TERM_SLATE, "  - \267\275\317\362\274\374 5 \273\362 z \320\335\317\242\326\301\310\254\323\372", row, 3);
+        row += 2;
+
+        c_put_str(TERM_SLATE, "\260\264\327\241 Ctrl \273\362\260\264 / \323\353\267\275\270\361\273\245\266\257\243\272", row, 3);
+        row++;
+        c_put_str(TERM_SLATE, "  - \315\332\315\250\313\351\312\257/\307\275\261\332", row, 3);
+        row++;
+        c_put_str(TERM_SLATE, "  - \271\330\261\325\264\362\277\252\265\304\303\305", row, 3);
+        row++;
+        c_put_str(TERM_SLATE, "  - \327\262\277\252\271\330\261\325\265\304\303\305", row, 3);
+        row++;
+        c_put_str(TERM_SLATE, "  - \275\342\263\375\265\330\303\346\317\335\332\345", row, 3);
+        row++;
+        c_put_str(TERM_SLATE, "  - \275\342\263\375/\264\362\277\252\317\344\327\323\243\254\313\321\313\367\367\274\367\303", row, 3);
+        row++;
+        c_put_str(TERM_SLATE, "  - \324\255\265\330\271\245\273\367\271\326\316\357", row, 3);
+        row += 2;
+
+        c_put_str(TERM_SLATE, "\323\353\327\324\274\272\265\304\267\275\270\361\273\245\266\257\273\271\277\311\243\272", row, 3);
+        row++;
+        c_put_str(TERM_SLATE, "  - \312\260\310\241\316\357\306\267", row, 3);
+        row++;
+        c_put_str(TERM_SLATE, "  - \312\271\323\303\302\245\314\335/\310\333\302\257", row, 3);
+        row++;
+        c_put_str(TERM_SLATE, "  - \260\264 , \322\262\277\311\326\264\320\320", row, 3);
+
+        row = 3;
+        col = 52;
+
+        c_put_str(TERM_L_WHITE + TERM_SHADE, "\324\323\317\356", 1, 52);
+
+        c_put_str(TERM_WHITE, "f F", row, 51);
+        c_put_str(TERM_SLATE, "\264\323\274\375\264\374 1/2 \311\344\273\367", row, 55);
+        row++;
+        if (angband_keyset)
+            c_put_str(TERM_WHITE, " a", row, 52);
+        else
+            c_put_str(TERM_WHITE, " s", row, 52);
+        c_put_str(TERM_SLATE, "\270\350\263\252", row, 55);
+        row++;
+        c_put_str(TERM_WHITE, " S", row, 52);
+        c_put_str(TERM_SLATE, "\307\261\320\320\304\243\312\275", row, 55);
+        row++;
+        c_put_str(TERM_WHITE, " n", row, 52);
+        c_put_str(TERM_SLATE, "\326\330\270\264\311\317\322\273\314\365\303\374\301\356", row, 55);
+        row++;
+        if (angband_keyset)
+            c_put_str(TERM_WHITE, " 0", row, 52);
+        else
+            c_put_str(TERM_WHITE, " R", row, 52);
+        c_put_str(TERM_SLATE, "\326\330\270\264\317\302\322\273\314\365\303\374\301\356", row, 55);
+        row += 2;
+        c_put_str(TERM_WHITE, " l", row, 52);
+        c_put_str(TERM_SLATE, "\262\351\277\264\243\250\316\357\306\267\243\251", row, 55);
+        row++;
+        c_put_str(TERM_WHITE, " L", row, 52);
+        c_put_str(TERM_SLATE, "\262\351\277\264\243\250\326\334\316\247\243\251", row, 55);
+        row++;
+        c_put_str(TERM_WHITE, " M", row, 52);
+        c_put_str(TERM_SLATE, "\317\324\312\276\261\276\262\343\265\330\315\274", row, 55);
+        row += 2;
+        c_put_str(TERM_WHITE, " m", row, 52);
+        c_put_str(TERM_SLATE, "\326\367\262\313\265\245", row, 55);
+        row++;
+        c_put_str(TERM_WHITE, "Tab", row, 51);
+        c_put_str(TERM_SLATE, "\317\324\312\276\304\334\301\246\275\347\303\346", row, 55);
+        row++;
+        if (angband_keyset)
+            c_put_str(TERM_WHITE, " C", row, 52);
+        else
+            c_put_str(TERM_WHITE, " @", row, 52);
+        c_put_str(TERM_SLATE, "\317\324\312\276\275\307\311\253\277\250", row, 55);
+        row++;
+        if (angband_keyset)
+            c_put_str(TERM_WHITE, " =", row, 52);
+        else
+            c_put_str(TERM_WHITE, " O", row, 52);
+        c_put_str(TERM_SLATE, "\311\350\326\303\321\241\317\356", row, 55);
+        row += 2;
+        c_put_str(TERM_WHITE, "^s", row, 52);
+        c_put_str(TERM_SLATE, "\261\243\264\346", row, 55);
+        row++;
+        c_put_str(TERM_WHITE, "^x", row, 52);
+        c_put_str(TERM_SLATE, "\261\243\264\346\262\242\315\313\263\366", row, 55);
+        row++;
+        c_put_str(TERM_WHITE, " Q", row, 52);
+        c_put_str(TERM_SLATE, "\267\305\306\372\265\261\307\260\323\316\317\267", row, 55);
+        row++;
+        c_put_str(TERM_WHITE, "^l", row, 52);
+        c_put_str(TERM_SLATE, "\307\320\273\273\323\357\321\324", row, 55);
+        row++;
+
+        break;
+    }
+    case 2:
+    {
+        row = 3;
+        col = 3;
+
+        c_put_str(TERM_L_WHITE + TERM_SHADE, "\265\330\320\316", 1, 2);
+
+        if (hybrid_walls)
+        {
+            c_put_str(TERM_L_WHITE + (MAX_COLORS * BG_DARK), "#", row, col);
+        }
+        else if (solid_walls)
+        {
+            c_put_str(TERM_L_WHITE + (MAX_COLORS * BG_SAME), "#", row, col);
+        }
+        else
+        {
+            c_put_str(TERM_L_WHITE, "#", row, col);
+        }
+        c_put_str(TERM_WHITE, "\307\275", row, col + 2);
+        row++;
+        c_put_str(TERM_WHITE + (MAX_COLORS * BG_SAME), "%", row, col);
+        c_put_str(TERM_WHITE, "\312\257\323\242\277\363\302\366", row, col + 2);
+        row++;
+        c_put_str(TERM_SLATE, ":", row, col);
+        c_put_str(TERM_WHITE, "\313\351\312\257", row, col + 2);
+        row++;
+        c_put_str(TERM_L_UMBER, "+", row, col);
+        c_put_str(TERM_WHITE, "\271\330\261\325\265\304\303\305", row, col + 2);
+        row++;
+        c_put_str(TERM_L_UMBER, "'", row, col);
+        c_put_str(TERM_WHITE, "\264\362\277\252\265\304\303\305", row, col + 2);
+        row++;
+        c_put_str(TERM_L_GREEN, "+", row, col);
+        c_put_str(TERM_L_BLUE, "+", row, col + 1);
+        c_put_str(TERM_VIOLET, "+", row, col + 2);
+        c_put_str(TERM_WHITE, "\312\330\316\300\326\256\303\305", row, col + 4);
+        row++;
+        c_put_str(TERM_L_WHITE, ">", row, col);
+        c_put_str(TERM_WHITE, "\317\302\302\245\302\245\314\335", row, col + 2);
+        row++;
+        c_put_str(TERM_L_WHITE, "<", row, col);
+        c_put_str(TERM_WHITE, "\311\317\302\245\302\245\314\335", row, col + 2);
+        row++;
+        c_put_str(TERM_SLATE, "0", row, col);
+        c_put_str(TERM_WHITE, "\310\333\302\257", row, col + 2);
+        row++;
+        c_put_str(TERM_YELLOW, "^", row, col);
+        c_put_str(TERM_WHITE, "\317\335\332\345", row, col + 2);
+        row++;
+        c_put_str(TERM_L_GREEN, ";", row, col);
+        c_put_str(TERM_WHITE, "\312\330\316\300\267\373\316\304", row, col + 2);
+        row++;
+        c_put_str(TERM_L_WHITE, ".", row, col);
+        c_put_str(TERM_WHITE, "\277\325\265\330", row, col + 2);
+        row++;
+
+        row = 3;
+        col = 27;
+
+        c_put_str(TERM_L_WHITE + TERM_SHADE, "\316\357\306\267", 1, 26);
+
+        c_put_str(TERM_L_WHITE, "| ", row, col);
+        c_put_str(TERM_WHITE, "\275\243", row, col + 2);
+        row++;
+        c_put_str(TERM_SLATE, "/ ", row, col);
+        c_put_str(TERM_WHITE, "\270\253\323\353\263\244\261\372\316\344\306\367", row, col + 2);
+        row++;
+        c_put_str(TERM_UMBER, "\\ ", row, col);
+        c_put_str(TERM_WHITE, "\266\333\306\367", row, col + 2);
+        row++;
+        c_put_str(TERM_L_UMBER, "( ", row, col);
+        c_put_str(TERM_WHITE, "\310\355\274\327", row, col + 2);
+        row++;
+        c_put_str(TERM_L_WHITE, "[ ", row, col);
+        c_put_str(TERM_WHITE, "\313\370\274\327", row, col + 2);
+        row++;
+        c_put_str(TERM_L_WHITE, ") ", row, col);
+        c_put_str(TERM_WHITE, "\266\334\305\306", row, col + 2);
+        row++;
+        c_put_str(TERM_L_WHITE, "] ", row, col);
+        c_put_str(TERM_WHITE, "\306\344\313\373\273\244\274\327", row, col + 2);
+        row++;
+        c_put_str(TERM_RED, "= ", row, col);
+        c_put_str(TERM_WHITE, "\275\344\326\270", row, col + 2);
+        row++;
+        c_put_str(TERM_ORANGE, "\" ", row, col);
+        c_put_str(TERM_WHITE, "\273\244\311\355\267\373", row, col + 2);
+        row++;
+        c_put_str(TERM_L_UMBER, "~ ", row, col);
+        c_put_str(TERM_WHITE, "\271\342\324\264", row, col + 2);
+        row++;
+        c_put_str(TERM_UMBER, "} ", row, col);
+        c_put_str(TERM_WHITE, "\271\255", row, col + 2);
+        row++;
+        c_put_str(TERM_L_UMBER, "- ", row, col);
+        c_put_str(TERM_WHITE, "\274\375", row, col + 2);
+        row++;
+        c_put_str(TERM_L_UMBER, ", ", row, col);
+        c_put_str(TERM_WHITE, "\312\263\316\357", row, col + 2);
+        row++;
+        c_put_str(TERM_L_BLUE, "! ", row, col);
+        c_put_str(TERM_WHITE, "\322\251\313\256", row, col + 2);
+        row++;
+        c_put_str(TERM_UMBER, "_ ", row, col);
+        c_put_str(TERM_WHITE, "\267\250\325\310", row, col + 2);
+        row++;
+        c_put_str(TERM_L_UMBER, "? ", row, col);
+        c_put_str(TERM_WHITE, "\300\326\306\367", row, col + 2);
+        row++;
+        c_put_str(TERM_YELLOW, "! ", row, col);
+        c_put_str(TERM_WHITE, "\323\315\306\277", row, col + 2);
+        row++;
+
+        row = 3;
+        col = 52;
+
+        c_put_str(TERM_L_WHITE + TERM_SHADE, "\316\357\306\267\303\374\301\356", 1, 51);
+
+        if (angband_keyset)
+            c_put_str(TERM_WHITE, "U", row, col);
+        else
+            c_put_str(TERM_WHITE, "u", row, col);
+        c_put_str(TERM_SLATE, "\312\271\323\303", row, col + 2);
+        row++;
+        c_put_str(TERM_WHITE, "d", row, col);
+        c_put_str(TERM_SLATE, "\266\252\306\372", row, col + 2);
+        row++;
+        if (angband_keyset)
+            c_put_str(TERM_WHITE, "I", row, col);
+        else
+            c_put_str(TERM_WHITE, "x", row, col);
+        c_put_str(TERM_SLATE, "\262\351\277\264", row, col + 2);
+        row++;
+        if (angband_keyset)
+            c_put_str(TERM_WHITE, "v", row, col);
+        else
+            c_put_str(TERM_WHITE, "t", row, col);
+        c_put_str(TERM_SLATE, "\315\266\326\300", row, col + 2);
+        row++;
+        if (angband_keyset)
+            c_put_str(TERM_WHITE, "^v", row, col - 1);
+        else
+            c_put_str(TERM_WHITE, "^t", row, col - 1);
+        c_put_str(TERM_SLATE, "\315\266\326\300\243\250\327\324\266\257\303\351\327\274\243\251", row, col + 2);
+        row++;
+        c_put_str(TERM_WHITE, "k", row, col);
+        c_put_str(TERM_SLATE, "\317\372\273\331", row, col + 2);
+        row++;
+        c_put_str(TERM_WHITE, "{", row, col);
+        c_put_str(TERM_SLATE, "\314\342\327\326", row, col + 2);
+        row++;
+
+        break;
+    }
+
+    case 3:
+    {
+        row = 3;
+        col = 3;
+
+        c_put_str(TERM_L_DARK + TERM_SHADE, "\306\344\313\373", 1, 2);
+
+        c_put_str(TERM_L_WHITE, "i", row, col);
+        c_put_str(TERM_L_DARK, "\317\324\312\276\261\263\260\374", row, col + 2);
+        row++;
+        c_put_str(TERM_L_WHITE, "e", row, col);
+        c_put_str(TERM_L_DARK, "\317\324\312\276\322\321\327\260\261\270\316\357\306\267", row, col + 2);
+        row++;
+        row++;
+        c_put_str(TERM_L_WHITE, "g", row, col);
+        c_put_str(TERM_L_DARK, "\312\260\310\241", row, col + 2);
+        row++;
+        c_put_str(TERM_L_WHITE, "w", row, col);
+        c_put_str(TERM_L_DARK, "\264\251\264\367/\263\326\316\325", row, col + 2);
+        row++;
+        if (angband_keyset)
+            c_put_str(TERM_L_WHITE, "t", row, col);
+        else
+            c_put_str(TERM_L_WHITE, "r", row, col);
+        c_put_str(TERM_L_DARK, "\320\266\317\302", row, col + 2);
+        row++;
+        c_put_str(TERM_L_WHITE, "E", row, col);
+        c_put_str(TERM_L_DARK, "\263\324\312\263\316\357", row, col + 2);
+        row++;
+        c_put_str(TERM_L_WHITE, "q", row, col);
+        c_put_str(TERM_L_DARK, "\272\310\322\251\313\256", row, col + 2);
+        row++;
+        if (angband_keyset)
+            c_put_str(TERM_L_WHITE, "u", row, col);
+        else
+            c_put_str(TERM_L_WHITE, "a", row, col);
+        c_put_str(TERM_L_DARK, "\274\244\273\356\267\250\325\310", row, col + 2);
+        row++;
+        c_put_str(TERM_L_WHITE, "p", row, col);
+        c_put_str(TERM_L_DARK, "\321\335\327\340\300\326\306\367", row, col + 2);
+        row++;
+        row++;
+
+        c_put_str(TERM_L_WHITE, "o", row, col);
+        c_put_str(TERM_L_DARK, "\264\362\277\252\303\305/\317\344\327\323", row, col + 2);
+        row++;
+        c_put_str(TERM_L_WHITE, "c", row, col);
+        c_put_str(TERM_L_DARK, "\271\330\303\305", row, col + 2);
+        row++;
+        c_put_str(TERM_L_WHITE, "b", row, col);
+        c_put_str(TERM_L_DARK, "\327\262\303\305", row, col + 2);
+        row++;
+        c_put_str(TERM_L_WHITE, "D", row, col);
+        c_put_str(TERM_L_DARK, "\275\342\263\375\317\335\332\345", row, col + 2);
+        row++;
+        c_put_str(TERM_L_WHITE, "T", row, col);
+        c_put_str(TERM_L_DARK, "\315\332\276\362", row, col + 2);
+        row++;
+        c_put_str(TERM_L_WHITE, ">", row, col);
+        c_put_str(TERM_L_DARK, "\317\302\302\245", row, col + 2);
+        row++;
+        c_put_str(TERM_L_WHITE, "<", row, col);
+        c_put_str(TERM_L_DARK, "\311\317\302\245", row, col + 2);
+        row++;
+        c_put_str(TERM_L_WHITE, "0", row, col);
+        c_put_str(TERM_L_DARK, "\264\362\324\354\316\357\306\267", row, col + 2);
+        row++;
+
+        row = 3;
+        col = 34;
+
+        c_put_str(TERM_L_DARK + TERM_SHADE, "\270\337\274\266", 1, 34);
+
+        c_put_str(TERM_L_WHITE, " :", row, col);
+        c_put_str(TERM_L_DARK, "\320\264\261\312\274\307", row, col + 3);
+        row++;
+        c_put_str(TERM_L_WHITE, " )", row, col);
+        c_put_str(TERM_L_DARK, "\261\243\264\346\306\301\304\273\275\330\315\274", row, col + 3);
+        row++;
+        row++;
+        if (angband_keyset)
+            c_put_str(TERM_L_WHITE, " @", row, col);
+        else
+            c_put_str(TERM_L_WHITE, " $", row, col);
+        c_put_str(TERM_L_DARK, "\311\350\326\303\272\352", row, col + 3);
+        row++;
+        c_put_str(TERM_L_WHITE, " &", row, col);
+        c_put_str(TERM_L_DARK, "\311\350\326\303\321\325\311\253", row, col + 3);
+        row++;
+        row++;
+        c_put_str(TERM_L_WHITE, "^p", row, col);
+        c_put_str(TERM_L_DARK, "\317\324\312\276\326\256\307\260\265\304\320\305\317\242", row, col + 3);
+        row++;
+        c_put_str(TERM_L_WHITE, "^r", row, col);
+        c_put_str(TERM_L_DARK, "\326\330\273\346\306\301\304\273", row, col + 3);
+        row++;
+        c_put_str(TERM_L_WHITE, "^e", row, col);
+        c_put_str(TERM_L_DARK, "\307\320\273\273\264\260\277\332\326\320\265\304\261\263\260\374/\327\260\261\270\317\324\312\276", row, col + 3);
+        row++;
+        c_put_str(TERM_L_WHITE, " V", row, col);
+        c_put_str(TERM_L_DARK, "\260\346\261\276\320\305\317\242", row, col + 3);
+        row++;
+
+        row = 16;
+        col = 35;
+        col2 = 43;
+
+        c_put_str(TERM_L_DARK + TERM_SHADE, "hjkl \322\306\266\257", 14, 34);
+
+        c_put_str(TERM_L_WHITE, "y k u", row, col);
+        c_put_str(TERM_L_DARK, " \\|/ ", row + 1, col);
+        c_put_str(TERM_L_WHITE, "h z l", row + 2, col);
+        c_put_str(TERM_L_DARK, "-", row + 2, col + 1);
+        c_put_str(TERM_L_DARK, "-", row + 2, col + 3);
+        c_put_str(TERM_L_DARK, " /|\\ ", row + 3, col);
+        c_put_str(TERM_L_WHITE, "b j n", row + 4, col);
+
+        c_put_str(TERM_L_DARK, "\310\347\271\373\306\364\323\303\301\313 hjkl \322\306\266\257\321\241\317\356", row, col2);
+        c_put_str(TERM_L_DARK, "\325\342\320\251\274\374\274\264\277\311\322\306\266\257", row + 1, col2);
+        c_put_str(TERM_L_DARK, "\260\264 Shift \261\274\305\334", row + 3, col2);
+        c_put_str(TERM_L_DARK, "\260\264 Ctrl \312\271\323\303\265\327\262\343\260\264\274\374\303\374\301\356", row + 4, col2);
+
+        break;
+    }
+    }
+}
+
+static void show_help_screen(int i, bool english)
+{
+    if (english)
+        show_help_screen_en(i);
+    else
+        show_help_screen_zh(i);
+}
+
 /*
  * Peruse the On-Line-Help
  */
@@ -2997,6 +3417,7 @@ void do_cmd_help(void)
 {
     int i = 1;
     char ch;
+    bool english = !sil_use_chinese;
 
     /* Save screen */
     screen_save();
@@ -3007,11 +3428,21 @@ void do_cmd_help(void)
         /* Clear screen */
         Term_clear();
 
-        show_help_screen(i);
+        show_help_screen(i, english);
 
         /* Prompt */
-        c_put_str(TERM_L_WHITE, "(press any key)", 23, 53);
+        if (english)
+            c_put_str(TERM_L_WHITE, "(press any key)", 23, 53);
+        else
+            c_put_str(TERM_L_WHITE, "\243\250\260\264\310\316\322\342\274\374\243\251", 23, 53);
         ch = inkey();
+
+        /* Toggle help language without restarting */
+        if (ch == KTRL('L'))
+        {
+            english = !english;
+            continue;
+        }
 
         /* Most keys take you a page forwards, 'up' or '-' or '8' take you back
          */
@@ -3039,6 +3470,49 @@ void do_cmd_help(void)
 
     /* Load screen */
     screen_load();
+}
+
+/*
+ * Save and quit so the launcher can restart the game in the other language.
+ */
+void do_cmd_switch_language(void)
+{
+    char path[1024];
+    const char* home;
+    FILE* f;
+
+    /* The tutorial cannot be saved in deployment builds. */
+    if (p_ptr->game_type != 0)
+    {
+        if (sil_use_chinese)
+            msg_print("\275\314\263\314\304\243\312\275\262\273\261\243\264\346\275\370\266\310\243\254\307\353\317\310\315\313\263\366\275\314\263\314\324\331\307\320\273\273\323\357\321\324\241\243");
+        else
+            msg_print("The tutorial does not save progress. Exit the tutorial before switching language.");
+        return;
+    }
+
+    /* Save the current game first. */
+    do_cmd_save_game();
+
+    /* Write a marker for the launcher. */
+    home = getenv("HOME");
+    if (!home)
+        home = ".";
+    path_build(path, sizeof(path), home, ".sil_lang_switch");
+    f = fopen(path, "w");
+    if (!f)
+    {
+        msg_print("Failed to write language switch marker.");
+        return;
+    }
+    if (op_ptr->base_name[0])
+        fprintf(f, "%s\n", op_ptr->base_name);
+    else
+        fprintf(f, "%s\n", op_ptr->full_name);
+    fclose(f);
+
+    /* Quit; the wrapper script will restart in the other language. */
+    quit(NULL);
 }
 
 /*

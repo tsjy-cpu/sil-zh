@@ -802,7 +802,7 @@ void object_desc(
         /* Hack -- None left */
         else if (o_ptr->number <= 0)
         {
-            object_desc_str_macro(t, "no more ");
+            object_desc_str_macro(t, sil_use_chinese ? "" : "no more ");
         }
 
         /* Extract the number */
@@ -815,19 +815,19 @@ void object_desc(
         /* Hack -- The only one of its kind */
         else if (known && artefact_p(o_ptr))
         {
-            object_desc_str_macro(t, "The ");
+            object_desc_str_macro(t, sil_use_chinese ? "" : "The ");
         }
 
         /* Hack -- A single one, and next character will be a vowel */
         else if ((*s == '#') ? is_a_vowel(modstr[0]) : is_a_vowel(*s))
         {
-            object_desc_str_macro(t, "an ");
+            object_desc_str_macro(t, sil_use_chinese ? "" : "an ");
         }
 
         /* A single one, and next character will be a non-vowel */
         else
         {
-            object_desc_str_macro(t, "a ");
+            object_desc_str_macro(t, sil_use_chinese ? "" : "a ");
         }
     }
 
@@ -843,7 +843,7 @@ void object_desc(
         /* Hack -- all gone */
         else if (o_ptr->number <= 0)
         {
-            object_desc_str_macro(t, "no more ");
+            object_desc_str_macro(t, sil_use_chinese ? "" : "no more ");
         }
 
         /* Prefix a number if required */
@@ -856,7 +856,7 @@ void object_desc(
         /* Hack -- The only one of its kind */
         else if (known && artefact_p(o_ptr))
         {
-            object_desc_str_macro(t, "The ");
+            object_desc_str_macro(t, sil_use_chinese ? "" : "The ");
         }
 
         /* Hack -- A single item, so no prefix needed */
@@ -875,17 +875,20 @@ void object_desc(
         /* Pluralizer */
         if (*s == '~')
         {
-            /* Add a plural if needed */
-            if ((o_ptr->number != 1) && !(known && artefact_p(o_ptr)))
+            if (!sil_use_chinese)
             {
-                char k = t[-1];
+                /* Add a plural if needed */
+                if ((o_ptr->number != 1) && !(known && artefact_p(o_ptr)))
+                {
+                    char k = t[-1];
 
-                /* Hack -- "Cutlass-es" and "Torch-es" */
-                if ((k == 's') || (k == 'h'))
-                    *t++ = 'e';
+                    /* Hack -- "Cutlass-es" and "Torch-es" */
+                    if ((k == 's') || (k == 'h'))
+                        *t++ = 'e';
 
-                /* Add an 's' */
-                *t++ = 's';
+                    /* Add an 's' */
+                    *t++ = 's';
+                }
             }
         }
 
@@ -911,7 +914,7 @@ void object_desc(
     /* Append the "kind name" to the "base name" */
     if (append_name)
     {
-        object_desc_str_macro(t, " of ");
+        object_desc_str_macro(t, sil_use_chinese ? "\xA1\xA4" : " of ");
         object_desc_str_macro(t, (k_name + k_ptr->name));
     }
 

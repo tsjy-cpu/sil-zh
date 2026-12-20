@@ -15,3 +15,7 @@ src/sil.o.x86_64
 # cmake build output
 /build/
 /.cache/
+build-dbg/
+src/h-system.h.bak
+zh/scripts/__pycache__/
+zh/scripts/models/

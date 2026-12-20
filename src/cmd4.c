@@ -6919,19 +6919,20 @@ extern void do_cmd_options_aux(int page, cptr info)
             if (opt[i] == OPT_delay_factor)
             {
                 strnfmt(buf, sizeof(buf), "%-48s: %d",
-                    "Delay factor for animation (0 to 9)",
+                    ui_translate_ui("Delay factor for animation (0 to 9)"),
                     op_ptr->delay_factor);
             }
             else if (opt[i] == OPT_hitpoint_warning)
             {
                 strnfmt(buf, sizeof(buf), "%-48s: %d%%",
-                    "Hitpoint warning threshold (0% to 90%)",
+                    ui_translate_ui("Hitpoint warning threshold (0% to 90%)"),
                     op_ptr->hitpoint_warn * 10);
             }
             else
             {
-                strnfmt(buf, sizeof(buf), "%-48s: %s", option_desc[opt[i]],
-                    op_ptr->opt[opt[i]] ? "yes" : "no ");
+                strnfmt(buf, sizeof(buf), "%-48s: %s",
+                    ui_translate_ui(option_desc[opt[i]]),
+                    ui_translate_ui(op_ptr->opt[opt[i]] ? "yes" : "no "));
             }
 
             c_prt(a, buf, i + 3, 2);

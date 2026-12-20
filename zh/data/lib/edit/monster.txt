@@ -1,0 +1,2402 @@
+# File: monster.txt
+#
+# -----------------------------------------------------------------------------
+# vim: ft=conf
+#
+# The line above must be within the first 1-5 lines of this file. It is a
+# modeline for vim/neovim to parse this file as a "config" file, which
+# visually highlights `# ...` lines as comments, making this file easier to
+# parse and edit for a human.
+# -----------------------------------------------------------------------------
+#
+# This file is used to create the `lib/data/monster.raw` file, which is
+# used to initialize the monster race information for Sil.
+#
+# Do not modify this file unless you know exactly what you are doing,
+# unless you wish to risk possible system crashes and broken savefiles.
+#
+# === Understanding monster.txt ===
+#
+# N: serial number : monster name
+# W: depth : rarity
+# G: symbol : color
+# I: speed : health_dice : light_radius
+# A: sleepiness : perception : stealth : will
+# P: [evasion bonus, protection dice]
+# B: attack method : attack effect : (attack bonus, damage dice)
+# S: spell frequency | spell power
+# S: spell type | spell type | etc
+# F: flag | flag | etc
+# D: Description
+#
+# 'N' indicates the beginning of an entry. The serial number must
+#     increase for each new item. Entry 0 is reserved for the player.
+#
+# 'W' is for the depth (dungeon level) the monsters are found at and their
+#     rarity. They have a 1-in-rarity chance of being generated (spawned).
+#     The depth of monsters must not be 0, because this is used to identify the
+#     player.
+#
+# 'G' is for graphics - symbol and color. There are 16 base colors, as
+#     follows:
+#
+#     D - Dark Gray    w - White          s - Gray          o - Orange
+#     r - Red          g - Green          b - Blue          u - Brown
+#     d - Black        W - Light Gray     v - Violet        y - Yellow
+#     R - Light Red    G - Light Green    B - Light Blue    U - Light Brown
+#
+#     Extended colors use a numeric suffix (e.g., D1, v1).
+#
+#     Note that black is the same color as the screen background, and
+#     thus the monster will appear to be an empty black space if its
+#     color is d.
+#
+# 'I' is for information - speed, health dice, and light radius in squares.
+#     Light radius can be negative (e.g., -2) to indicate darkness.
+#
+# 'A' is for alertness - their maximum sleep value, their perception score,
+#     their stealth score, and their will score.
+#
+# 'P' is protection - the evasion bonus and protection dice
+#
+# 'B' is for blows - method of attack, effect of attack, and damage
+#     from attack. There may be up to four of these lines; effect and
+#     damage are optional. Damage can be just `(+N)` without dice for effects
+#     like TERRIFY.
+#
+# 'S' is for spells. The first S: line must be S:SPELL_PCT_X with X the
+#     percentage chance of casting each turn. X must not be zero. If X is 100,
+#     the monster will
+#     never move while the player is in sight, and will thus never attack
+#     in melee, as it will cast spells every turn: if the monster is to use
+#     a melee attack, then X must be 2 or greater.  Power determines the
+#     damage and intensity of the attacks.  The format is POW_X with X
+#     being the spell power.
+#
+# 'F' is for flags. As many F: lines may be used as are needed to specify all
+#     the flags. Flags are separated by the '|' symbol.
+#
+# 'D' is for description. As many D: lines may be used as are needed
+#     to describe the monster.
+#
+#
+# === Understanding monster.txt flags ===
+#
+# UNIQUE monsters are just special monster races, with the requirement
+# that only one monster of that race can exist at a time, and when it is
+# killed, it can never again be generated.
+#
+# ATTR_CLEAR monsters appear the same color as the floor, terrain feature or
+# object underneath them.
+#
+# ATTR_MULTI monsters are multi - hued - they change color, every player turn.
+#
+# CHAR_CLEAR monsters are totally invisible: the symbol shown on the screen
+# is the same as the floor (or other terrain feature) below it, or the item
+# that is lying on that floor. These monsters can currently be targetted as
+# normal monsters: perhaps this can be changed so that the player must KNOW
+# the monster is there (by bumping into it, or having the monster wake up
+# and attack the player?)
+#
+# CHAR_MULTI monsters are those which look like objects, and use the symbols
+# of objects. They are in plain sight, but the character should not know that
+# a monster is there. At the moment, such monsters can be targetted normally
+# (which means that this flag currently has no effect), but this may change
+# in the future, as with CHAR_CLEAR monsters.
+#
+# (Note that currently both CHAR_CLEAR and CHAR_MULTI monsters are treated
+# as normal monsters that are just a little hard to see... if you look
+# for them, you will find them unless they are invisible and you cannot
+# see invisible, and if you use the * command for targetting mode you
+# can pick them as a target.)
+#
+#
+# === Useful information ===
+#
+# Evasion/Attack
+#
+# Default value:   dungeon level
+# Unique:          +2
+# Unmoving:        evasion fixed at -5
+# Agile*:          +1 to +5
+# Armoured*:       -1 to -6 evasion
+# Heavy attack*:   -1 to -5 attack
+#
+# Hit points:
+#
+# Typical Bird:     1d4
+# Typical Insect:   2d4
+# Typical Orc:      8d4
+# Typical Man:      8d4
+# Typical Serpent:  9d4
+# Typical Noldo:   11d4 (up to 24d4)
+# Typical Troll:   18d4
+# Typical Giant:   30d4
+# Typical Dragon:  30d4 - 50d4
+# Unrelenting H:  100d4
+#       Morgoth:  200d4
+#
+# Will:
+#
+# Typical value:  dungeon level * 2/3
+# Normally higher: horrors, people, dragons, raukar, uniques
+# Normally lower: cats, serpents, insects
+#
+# Letters:
+#
+# - o   (orcs)
+#     - large groups
+#     - intelligent
+#     - light sensitive
+#     - drop items
+#
+# - C   (wolves)
+#     - groups
+#     - quick
+#     - somewhat erratic
+#     - early wolves can't open doors
+#     - wargs+: smart
+#     - werewolves+: poison damage
+#
+# - b   (bats and birds)
+#     - very quick
+#     - very high melee
+#     - very high evasion
+#     - can't open doors
+#     - bats: territorial, solitary, erratic, 1d4 prot, 2d4 health
+#     - birds: come in groups, somewhat erratic, 0 prot, 1d4 health
+#
+# - m   (molds) %%%%
+#     - stationary
+#     - mindless
+#     - use spores
+#     - special damage types
+#     - immune to most things
+#     - immune to criticals
+#     - 2d4 prot, 8d4 health
+#
+# - w   (ghosts and shadows) %%%%
+#     - may multiply
+#     - slow
+#     - very erratic
+#     - immune to most things
+#
+# - c   (centipedes) %%%%
+#     - erratic
+#     - territorial
+#     - can't open doors
+#     - 4d4 prot, 2d4 health
+#
+# - M   (spiders)
+#     - territorial
+#     - can come in webs
+#     - early spiders can't open doors
+#     - often involve poison or other special damage type
+#
+# - I   (insects)
+#     - very quick
+#     - very erratic
+#     - territorial
+#     - can't open doors
+#     - very high evasion/melee
+#     - special damage types
+#     - 0 prot, 2d4 health
+#
+# - H   (horrors)
+#     - immune to fear
+#     - cause fear
+#     - nasty attacks
+#     - quite variable
+#
+# - @   (men and elves)
+#     - groups
+#     - intelligent
+#     - drop items
+#
+# - W   (wights and wraiths)
+#     - intelligent
+#     - light sensitive
+#     - nasty attacks
+#     - immune to most things
+#     - resistant to criticals
+#     - wights: 3d4 prot, 4d4 health, cast darkness and slow, territorial, hoards
+#
+# - T   (trolls)
+#     - groups
+#     - intelligent
+#     - immune to fear
+#     - regenerates
+#     - light sensitive
+#     - very low perception/will
+#     - low evasion/melee
+#     - high damage
+#     - drop items
+#
+# - G   (giants)
+#     - very low perception
+#     - very low evasion/melee
+#     - very high damage
+#     - 1d4 prot, very high health
+#     - drop items
+#
+# - R   (raukar)
+#     - smart
+#     - quite variable
+#     - balrogs: very powerful, darkness, fire attack, disarm attack
+#
+# - d/D (dragons)
+#     - territorial
+#     - gaze
+#     - low evasion
+#     - 2d4 prot, very high health
+#     - have hoards
+#     - fire: fire breath
+#
+# - s/S (serpents)
+#     - low evasion
+#     - elemental attacks / breaths
+#     - can't open doors
+#     - young: 5d4 prot, 8d4 health, 6d4 breath
+#     - ancient: 7d4 prot, 10d4 health, 8d4 breath, surrounded by cloud
+##
+# - f   (cat warriors)
+#     - groups
+#     - quick
+#     - intelligent
+#     - high perception / low will
+#     - high evasion
+#     - very high melee
+#     - 1d4 prot, low health
+#     - drop items
+#
+# - v   (vampires)
+#     - quick
+#     - somewhat erratic
+#     - very high evasion/melee
+#     - 1d4 prot, low health
+#     - stat drain attacks
+#     - light sensitive
+#
+# - N   (nameless things)
+#     - slow
+#     - very erratic
+#     - mindless
+#     - tunnel
+#     - regenerates
+#     - 6d4 prot, very high health
+#
+# - V   (valar)
+#
+#
+# New Creatures:
+#
+# - elves (prisoners who have been driven mad or to evil)
+# - another, more powerful, giant type
+# - a unique wraith?
+# - an animated treasure chest
+#   - too out of theme, but would be great fun in crawl or NetHack...
+
+# Version stamp (required)
+
+V:1.5.1
+
+
+###############################################################################
+# Player
+###############################################################################
+
+# Noldor
+N:0:<player>
+G:@:w
+
+# Sindar
+N:1:<player>
+G:@:w
+
+# Naugrim
+N:2:<player>
+G:@:w
+
+# Edain
+N:3:<player>
+G:@:w
+
+
+###############################################################################
+# Dungeon monsters are defined below.
+#
+# Monsters must not use dungeon level (depth) 0 = W:0, because this is used to
+# identify the player!
+###############################################################################
+
+
+###############################################################################
+# Dungeon level 1
+###############################################################################
+
+N:11:狼
+W:1:1
+G:C:u
+I:3:6d4:0
+A:20:2:3:1
+P:[+1,1d4]
+B:BITE:WOUND:(+3,2d3)
+F:FRIENDS | RAND_25 | WOLF
+D:这只被打成灰烬的狼是半兽人的一部分
+
+
+N:12:缠棘怪
+W:1:1
+G:&:s
+I:2:4d4:0
+A:0:0:0:0
+P:[-5,1d4]
+B:THORN:WOUND:(+5,3d3)
+F:NEVER_MOVE | MINDLESS | FRIEND | HURT_FIRE
+F:NO_FEAR | RES_POIS | NO_CONF | NO_SLEEP | NO_CRIT
+D:长刺刺,钩上刺刺,像刀一样出租
+
+
+# Must leave at index 13 for dungeon generation reaons.
+N:13:沮丧的人类奴隶
+W:1:0
+G:@:g
+I:2:8d4:0
+A:60:1:0:1
+P:[+0]
+F:MALE | MAN | NEVER_MOVE | NEVER_BLOW | SMART | PEACEFUL | SPECIAL_GEN
+D:一个伤痕累累的肮脏男人只穿着一件长衣,一个金属领子在脖子上,一条长的链子从脖
+D:子上到墙上。
+
+
+# Must leave at index 14 for dungeon generation reaons.
+N:14:沮丧的精灵奴隶
+W:1:0
+G:@:g
+I:2:10d4:0
+A:60:1:0:2
+P:[+0]
+F:MALE | ELF | NEVER_MOVE | NEVER_BLOW | SMART | PEACEFUL | SPECIAL_GEN
+D:一条被锁住的精灵在这里低落, 肩膀和眼睛上挂着肮脏的头发,他的背和手臂上都印
+D:着鞭子的痕迹.
+
+
+# Must leave at index 15 for dungeon generation reaons.
+N:15:兽人奴隶主
+W:1:0
+G:o:g
+I:2:6d4:0
+A:0:5:4:2
+P:[+8,1d4]
+B:HIT:HURT:(+12,1d6)
+B:WHIP:DISARM:(+8,1d4)
+F:MALE | OPEN_DOOR | BASH_DOOR | SPECIAL_GEN
+F:ORC | HURT_LITE | SMART | UNLOCK_DOOR | TERRITORIAL
+D:他是莫戈斯对长子的冷嘲热讽之一 穿着破烂的皮革的克莱德 手握着一把拐杖和一根
+D:鞭子
+
+
+# Must leave at index 16 for dungeon generation reaons.
+N:16:警觉的人类奴隶
+W:1:0
+G:@:G
+I:2:8d4:0
+A:0:10:0:1
+P:[+0]
+F:MALE | MAN | NEVER_MOVE | NEVER_BLOW | SMART | PEACEFUL | SPECIAL_GEN
+D:一个被刺伤的肮脏男人用长链铐在墙上,头抬高,在周围小心翼翼地走动。
+
+
+# Must leave at index 17 for dungeon generation reaons.
+N:17:警觉的精灵奴隶
+W:1:0
+G:@:G
+I:2:10d4:0
+A:0:10:0:2
+P:[+0]
+F:MALE | ELF | NEVER_MOVE | NEVER_BLOW | SMART | PEACEFUL | SPECIAL_GEN
+D:一条被锁住的精灵蹲在这里,肩膀上挂着肮脏的头发,枯燥的血迹笼罩着一位高尚的面
+D:孔,他的眼睛固定在你身上.
+
+
+###############################################################################
+# Dungeon level 2
+###############################################################################
+
+N:21:兽人散兵
+W:2:1
+G:o:u
+I:2:7d4:0
+A:15:1:1:1
+P:[+3,1d4]
+B:HIT:HURT:(+2,2d6)
+F:MALE | DROP_33 | OPEN_DOOR
+F:ORC | HURT_LITE | SMART | FRIEND
+D:他是莫戈斯对长子的冷酷嘲讽之一 他的盔甲很小,但带着残酷的刀片
+
+
+N:22:冷酷鹰
+W:2:2
+G:b:u
+I:4:1d4:0
+A:5:4:4:1
+P:[+7]
+B:PECK:HURT:(+8,1d5)
+F:FLYING | RAND_50 | TERRITORIAL
+D:猎鸟,兽人所爱,其爪上有铁棒.
+
+
+N:23:米乌利普
+W:2:1
+G:H:u
+I:3:5d4:0
+A:5:1:3:1
+P:[+1,2d4]
+B:CLAW:WOUND:(+6,2d4)
+F:DROP_100 | OPEN_DOOR | UNLOCK_DOOR | BASH_DOOR | SMART
+F:NO_FEAR
+S:SPELL_PCT_15
+S:DIM
+D:邪恶的沼泽栖息着一种生物 以接近者骨骼为食
+
+
+###############################################################################
+# Dungeon level 3
+###############################################################################
+
+N:31:兽人斥候
+W:3:1
+G:o:D
+I:2:6d4:0
+A:15:4:5:1
+P:[+4,1d4]
+B:HIT:HURT:(+3,1d10)
+F:MALE | DROP_33 | OPEN_DOOR | UNLOCK_DOOR
+F:ORC | HURT_LITE | SMART
+S:SPELL_PCT_20
+S:SHRIEK
+D:他是莫戈斯对长子的冷酷嘲讽,那可怜的生物试图远离你,吸引人们的注意,它有一把
+D:粗糙的长矛.
+
+
+# Must leave at index 32, used by monster ability HATCH_SPIDER.
+N:32:幼蛛
+W:3:2
+G:m:U
+I:2:1d4:0
+A:20:1:8:2
+P:[+5]
+B:BITE:POISON:(+5,1d7)
+F:SPIDER | TERRITORIAL | FRIENDS | RES_POIS
+D:刚被咬的蜘蛛很臭, 已经是狗的身高了, 它们可能不会带来什么威胁, 但是它们咬伤
+D:的毒液...
+
+
+N:33:蓝蛇
+W:3:2
+G:s:b
+I:2:2d4:0
+A:15:1:3:1
+P:[+3,4d4]
+B:BITE:HURT:(+5,2d5)
+F:SERPENT | RAND_50
+F:RES_COLD | HURT_FIRE
+S:SPELL_PCT_20 | POW_2
+S:BRTH_COLD
+D:一条长得像人的蛇,有硬蓝色的鳞片,周围的空气里有些寒冷。
+
+
+###############################################################################
+# Dungeon level 4
+###############################################################################
+
+N:41:兽人士兵
+W:4:1
+G:o:s
+I:2:8d4:0
+A:15:1:1:2
+P:[+3,2d4]
+B:HIT:HURT:(+3,2d7)
+F:MALE | FRIENDS | DROP_33 | OPEN_DOOR | BASH_DOOR
+F:ORC | HURT_LITE | SMART
+D:他是莫戈斯对长子的严酷嘲弄之一,他用粗糙的剑和盾牌布置着黑色皮革:一个在包格
+D:利尔黑暗的宿主中的士兵.
+
+
+N:42:狂棘怪
+W:4:1
+G:&:y
+I:2:8d4:0
+A:0:0:0:4
+P:[-5,2d4]
+B:THORN:CONFUSE:(+5,4d3)
+F:NEVER_MOVE | MINDLESS | FRIEND | HURT_FIRE
+F:NO_FEAR | RES_POIS | NO_CONF | NO_SLEEP | NO_CRIT
+D:通常在陶努-富因的深处发现,它比狼更被旅行者所担心,因为其棘上的毒药会带来疯
+D:狂.
+
+
+N:43:高尔克罗
+W:4:2
+G:b:D
+I:4:1d4:0
+A:15:2:3:1
+P:[+9]
+B:PECK:BLIND:(+10,1d5)
+F:FRIEND | FLYING | RAND_25
+D:一只与乌鸦有关的黑暗生物 它啄食任何暴露的肉,尤其是脸部和眼睛。
+
+
+N:44:育巢蛛
+W:4:3
+G:M:U
+I:1:14d4:0
+A:10:5:2:2
+P:[+6]
+B:BITE:POISON:(+12,2d8)
+F:SPIDER | TERRITORIAL | RES_POIS
+S:SPELL_PCT_10
+S:HATCH_SPIDER
+D:一只巨大的沉思蜘蛛,背上有卵团,它的毛细的可食用液湿润。
+
+
+###############################################################################
+# Dungeon level 5
+###############################################################################
+
+
+N:51:兽人弓手
+W:5:3
+G:o:U
+I:2:7d4:0
+A:15:1:3:3
+P:[+4,1d4]
+B:HIT:HURT:(+5,2d5)
+F:MALE | FRIENDS | DROP_33 | OPEN_DOOR | BASH_DOOR
+F:ORC | HURT_LITE | SMART
+S:SPELL_PCT_75 | POW_6
+S:ARROW1
+D:他是莫戈斯对长子的严酷嘲弄之一 他带着粗鲁的剑和弓
+
+
+N:52:白狼
+W:5:1
+G:C:w
+I:3:8d4:0
+A:20:3:3:1
+P:[+6,1d4]
+B:BITE:WOUND:(+8,2d4)
+F:FRIENDS | RAND_25 | WOLF | RES_COLD
+D:北方废物中一只大而凶猛的狼
+
+
+N:53:红蛇
+W:5:2
+G:s:r
+I:2:2d4:0
+A:15:1:3:2
+P:[+5,4d4]
+B:BITE:HURT:(+7,2d6)
+F:SERPENT | RAND_50
+F:RES_FIRE | HURT_COLD
+S:SPELL_PCT_20 | POW_2
+S:BRTH_FIRE
+D:一条长得像人的蛇,有硬红色的鳞片,周围的空气会发热发光.
+
+
+N:54:屠夫戈尔戈尔
+W:5:10
+G:o:G
+I:2:12d4:0
+A:15:2:1:5
+P:[+4,3d4]
+B:HIT:HURT:(+6,3d7)
+F:UNIQUE | MALE | ESCORT | SMART
+F:DROP_100 | DROP_GOOD | OPEN_DOOR | BASH_DOOR | ORC
+F:HURT_LITE | UNLOCK_DOOR
+S:SPELL_PCT_5 | POW_12 | RALLY
+D:一支兽人乐队的队长,戈尔戈尔保持他的部队以图示暴力.
+
+
+###############################################################################
+# Dungeon level 6
+###############################################################################
+
+N:61:兽人战士
+W:6:1
+G:o:W
+I:2:9d4:0
+A:15:2:1:4
+P:[+5,2d4]
+B:HIT:HURT:(+3,3d6)
+F:MALE | DROP_33 | OPEN_DOOR | BASH_DOOR
+F:ORC | HURT_LITE | FRIEND | SMART
+F:CHARGE
+D:他是莫戈斯对长子的冷酷嘲弄之一 他穿着硬皮,手持斧头朝你跑去
+
+
+N:62:剑蛛
+W:6:2
+G:M:s
+I:3:12d4:0
+A:15:1:2:3
+P:[+7,1d4]
+B:BITE:HURT:(+8,2d9)
+F:SPIDER | TERRITORIAL
+D:一只巨大的黑蜘蛛 长着剑状的手柄 它会不断滑动
+
+
+N:63:克雷班
+W:6:2
+G:b:s
+I:4:1d4:0
+A:15:6:4:2
+P:[+11]
+B:PECK:WOUND:(+12,1d5)
+F:FRIENDS | FLYING | RAND_25
+S:SPELL_PCT_15
+S:SHRIEK
+D:一种乌鸦,特别由邪恶势力培养成间谍.
+
+
+N:64:幽灵
+W:6:3
+G:w:s
+I:1:2d4:0
+A:0:8:3:8
+P:[+5]
+B:TOUCH:TERRIFY:(+15)
+F:INVISIBLE
+F:RAND_50 | UNDEAD | HURT_LITE | RES_COLD
+F:NO_FEAR | RES_POIS | NO_CONF | NO_SLEEP | FRIEND
+S:SPELL_PCT_50
+S:DIM
+D:一种已经消逝的出现,也许曾经是人或精灵, 但现在却是一种无名无姓的阴暗事物。
+
+
+###############################################################################
+# Dungeon level 7
+###############################################################################
+
+N:71:阿特科普
+W:7:1
+G:m:D
+I:3:3d4:0
+A:10:2:10:3
+P:[+10,1d4]
+B:BITE:ENTRANCE:(+6,1d8)
+F:SPIDER | RES_POIS | TERRITORIAL | FRIENDS | SMART
+S:SPELL_PCT_5 | POW_8 | THROW_WEB
+D:一只像狗一样大 被厚厚的布丝带覆盖着 光线从苍白的灯泡眼中反射出来
+
+
+N:72:夜棘
+W:7:1
+G:&:D
+I:2:8d4:-2
+A:0:0:0:5
+P:[-5,2d4]
+B:THORN:HURT:(+5,5d3)
+F:NEVER_MOVE | MINDLESS | HURT_FIRE
+F:NO_FEAR | RES_POIS | NO_CONF | NO_SLEEP | NO_CRIT
+D:这扭曲的植物在周围空气的光线下饮用.
+
+
+N:73:绿蛇
+W:7:2
+G:s:g
+I:2:2d4:0
+A:10:2:3:2
+P:[+7,4d4]
+B:BITE:HURT:(+8,2d7)
+F:SERPENT | RES_POIS | RAND_50
+S:SPELL_PCT_20 | POW_2
+S:BRTH_POIS
+D:长得像人的蛇,有硬绿色的鳞片,有腐烂的味道.
+
+
+N:74:山地巨怪
+W:7:1
+G:T:W
+I:2:14d4:0
+A:15:1:0:2
+P:[+3,2d4]
+B:HIT:BATTER:(+6,4d5)
+F:MALE | FRIEND | DROP_33 | REGENERATE | OPEN_DOOR
+F:BASH_DOOR | TROLL | HURT_LITE | SMART | NO_FEAR
+F:KNOCK_BACK
+D:北山高耸巨怪.
+
+
+N:75:褴褛尸妖
+W:7:2
+G:W:D1
+I:1:4d4:0
+A:10:6:5:5
+P:[+5,3d4]
+B:HIT:HURT:(+9,2d9)
+B:TOUCH:LOSE_DEX:(+9)
+F:OPEN_DOOR
+F:UNDEAD | HURT_LITE | RES_COLD | SMART | TERRITORIAL
+F:NO_FEAR | RES_POIS | NO_CONF | NO_SLEEP | RES_CRIT
+S:SPELL_PCT_20
+S:DARKNESS | SLOW
+D:它是一种幽灵形式,包裹着撕裂和淡化的遮罩,其宝藏早已被掠夺。
+
+
+N:76:无情者鲍尔多格
+W:7:20
+G:o:y
+I:2:13d4:0
+A:15:4:1:6
+P:[+6,3d4]
+B:HIT:HURT:(+11,1d16)
+F:UNIQUE | MALE | ESCORTS
+F:NO_FEAR
+F:OPEN_DOOR | BASH_DOOR | UNLOCK_DOOR | ORC | SMART
+F:DROP_1D2 | DROP_GOOD | DROP_CHOSEN
+F:HURT_LITE
+S:SPELL_PCT_15 | POW_9
+S:ARROW2
+D:兽人的一个伟大的船长,他带领许多突袭进入精灵的土地.
+
+
+###############################################################################
+# Dungeon level 8
+###############################################################################
+
+# Must leave Orc champion at index 81.
+N:81:兽人勇士
+W:8:2
+G:o:b
+I:2:11d4:0
+A:15:3:1:5
+P:[+5,3d4]
+B:HIT:HURT:(+6,3d8)
+F:MALE | DROP_100 | OPEN_DOOR | BASH_DOOR
+F:ORC | HURT_LITE | SMART
+D:兽人团的冠军,他穿着很适合的盔甲,并握有战斧.
+
+
+N:82:东方人战士
+W:8:2
+G:@:W
+I:2:10d4:1
+A:15:3:1:7
+P:[+5,3d4]
+B:HIT:HURT:(+7,2d8)
+F:MAN | MALE | DROP_33 | OPEN_DOOR | BASH_DOOR | FRIENDS
+F:SMART
+F:FLANKING
+D:然而莫高斯既非狼所为,也非鲍罗格所为,或龙所为,莫高斯既未成其灭,惟为人之叛逆
+D:,他与近日从远东来贝勒连德,陷于莫高斯之摇荡之下者,同为一民.
+
+
+N:83:嗡角蜂
+W:8:3
+G:I:y
+I:4:2d4:0
+A:5:3:1:5
+P:[+14]
+B:STING:CONFUSE:(+13,1d7)
+F:FLYING | RAND_25 | RAND_50 | FRIENDS | TERRITORIAL
+D:一只巨大的蜂蜂 它的刺刺滴入了毒液
+
+
+N:84:不屈者巴尔克梅格
+W:8:20
+G:o:o
+I:2:15d4:0
+A:15:3:1:9
+P:[+4,4d4]
+B:HIT:HURT:(+8,3d8)
+F:UNIQUE | MALE | OPEN_DOOR | BASH_DOOR | SMART | ORC
+F:DROP_100 | UNIQUE_FRIEND | DROP_GOOD | HURT_LITE
+D:兽人的一个巨大的冠军,身穿厚厚的黑色盔甲,并携带着盾牌和许多尖斧,他脸上有疤
+D:痕,眼睛又小又粗壮.
+
+
+N:85:怪诞者卢格
+W:8:20
+G:o:v
+I:2:10d4:0
+A:15:5:1:5
+P:[+16,2d4]
+B:HIT:HURT:(+16,1d7)
+F:UNIQUE | MALE | OPEN_DOOR | UNLOCK_DOOR | SMART | ORC
+F:DROP_100 | UNIQUE_FRIEND | DROP_GREAT | HURT_LITE | CRUEL_BLOW
+D:一个小而特别丑的兽人,穿着深色皮革,带着短宽的刀片,他用不稳的神力将刀片从一
+D:只手扔到另一只手。
+
+
+###############################################################################
+# Dungeon level 9
+###############################################################################
+
+# Must leave Orc captain at index 91.
+N:91:兽人队长
+W:9:3
+G:o:r
+I:2:10d4:0
+A:15:4:1:6
+P:[+7,3d4]
+B:HIT:HURT:(+10,2d8)
+F:MALE | ESCORT | DROP_1D2 | OPEN_DOOR | BASH_DOOR
+F:ORC | HURT_LITE | SMART | UNLOCK_DOOR |
+S:SPELL_PCT_5 | POW_10 | RALLY
+D:一个有自信的装甲兽人 他的弯曲的刀片 沿它的边缘有许多孔
+
+
+N:92:座狼
+W:9:1
+G:C:s
+I:3:10d4:0
+A:20:6:4:6
+P:[+10,1d4]
+B:BITE:WOUND:(+12,2d5)
+F:FRIENDS | RAND_25 | BASH_DOOR | WOLF | SMART
+D:一只大狼,眼睛都狡猾
+
+
+N:93:墓穴尸妖
+W:9:2
+G:W:U
+I:2:4d4:0
+A:10:6:5:6
+P:[+7,3d4]
+B:HIT:HURT:(+11,2d9)
+B:TOUCH:LOSE_STR:(+11)
+F:DROP_100 | OPEN_DOOR
+F:UNDEAD | HURT_LITE | RES_COLD | SMART | TERRITORIAL
+F:NO_FEAR | RES_POIS | NO_CONF | NO_SLEEP | RES_CRIT
+S:SPELL_PCT_20
+S:DARKNESS | SLOW
+D:它是一种幽灵,被布裹着,它保护着被埋葬的人。
+
+
+N:94:黑蛇
+W:9:2
+G:s:v1
+I:2:2d4:0
+A:10:4:3:3
+P:[+9,4d4]
+B:BITE:HURT:(+10,2d8)
+F:SERPENT | RAND_50
+S:SPELL_PCT_20 | POW_2
+S:BRTH_DARK
+D:一条长于人身的蛇,硬鳞片反射无光.
+
+
+N:95:兽人勇士奥科巴尔
+W:9:15
+G:o:B
+I:2:15d4:0
+A:15:5:1:8
+P:[+8,3d4]
+B:HIT:HURT:(+10,3d10)
+F:UNIQUE | MALE | ESCORT
+F:DROP_1D2 | DROP_GOOD | OPEN_DOOR | BASH_DOOR | ORC
+F:HURT_LITE | SMART
+S:SPELL_PCT_5 | POW_14 | RALLY
+D:莫尔戈斯兽人首席冠军.
+
+
+###############################################################################
+# Dungeon level 10
+###############################################################################
+
+N:101:低语的暗影
+W:10:1
+G:w:D
+I:1:6d4:-1
+A:10:3:5:5
+P:[+5]
+B:TOUCH:DARK:(+6,2d6)
+F:RAND_25 | RAND_50 | FRIEND | MULTIPLY
+F:UNDEAD | HURT_LITE | RES_COLD | TERRITORIAL
+F:NO_FEAR | RES_POIS | NO_CONF | NO_SLEEP | RES_CRIT
+D:黑暗的闪烁, 遍及大厅,从其中,你听到微弱的声音,渴望,呼喊。
+
+
+N:102:膨胀蛛
+W:10:1
+G:M:u
+I:2:20d4:0
+A:15:4:3:5
+P:[+7]
+B:BITE:POISON:(+9,2d11)
+F:SPIDER | RES_POIS | TERRITORIAL
+D:一只巨大的蜘蛛 其球体被毒药胀满
+
+
+N:103:东方人弓手
+W:10:3
+G:@:u
+I:2:9d4:1
+A:15:4:3:7
+P:[+9,2d4]
+B:HIT:HURT:(+9,1d7)
+F:MAN | MALE | DROP_33 | OPEN_DOOR | BASH_DOOR | FRIEND
+F:SMART
+S:SPELL_PCT_75 | POW_11
+S:ARROW2
+D:然而莫高斯既非狼所为,也非鲍罗格所为,或龙所为,莫高斯既未成其灭,惟为人之叛逆
+D:,他与近日从远东来贝勒连德,陷于莫高斯之摇荡之下者,同为一民.
+
+
+N:104:扭曲蝙蝠
+W:10:4
+G:b:r
+I:4:2d4:0
+A:15:7:4:4
+P:[+17,1d4]
+B:BITE:LOSE_CON:(+15,2d5)
+F:FLYING | RAND_50 | TERRITORIAL
+D:一只长得像大狗的流球棒,头部的曲折度不高,嘴部悬着长长的曲折的牙。
+
+
+N:105:兽人领主奥斯罗德
+W:10:10
+G:o:R
+I:2:15d4:0
+A:15:6:1:9
+P:[+9,4d4]
+B:HIT:HURT:(+15,2d9)
+B:WHIP:DISARM:(+12,2d4)
+F:UNIQUE | MALE | ESCORTS | SMART
+F:DROP_1D2 | DROP_GREAT | OPEN_DOOR | BASH_DOOR | ORC
+F:HURT_LITE | UNLOCK_DOOR
+S:SPELL_PCT_5 | POW_16 | RALLY
+D:巨大的兽人眼中的残酷 使他多年来 一直成为黑敌的爱人
+
+
+###############################################################################
+# Dungeon level 11
+###############################################################################
+
+N:111:雪地巨怪
+W:11:1
+G:T:w
+I:2:16d4:0
+A:15:2:0:3
+P:[+7,2d4]
+B:HIT:BATTER:(+9,4d6)
+B:BITE:COLD:(+8,2d9)
+F:MALE | FRIEND | DROP_33 | REGENERATE | OPEN_DOOR
+F:BASH_DOOR | TROLL | HURT_LITE | RES_COLD | HURT_FIRE
+F:SMART | NO_FEAR
+F:KNOCK_BACK
+D:他是一只白巨人,手握着强力的爪子。
+
+
+# Must leave Barrow wight at index 112.
+N:112:古冢尸妖
+W:11:100
+G:W:W
+I:2:4d4:0
+A:10:7:5:8
+P:[+8,3d4]
+B:HIT:HURT:(+13,2d9)
+B:TOUCH:LOSE_GRA:(+13)
+F:DROP_100 | OPEN_DOOR | SPECIAL_GEN
+F:UNDEAD | HURT_LITE | RES_COLD | SMART | TERRITORIAL
+F:NO_FEAR | RES_POIS | NO_CONF | NO_SLEEP | RES_CRIT
+S:SPELL_PCT_20
+S:DARKNESS | SLOW
+D:这种幽灵般的遮盖形式 住在它的埋葬室里 找不到解脱
+
+
+N:113:潜伏的恐怖
+W:11:5
+G:H:D
+I:2:10d4:-2
+A:1:7:3:9
+P:[+11,1d4]
+B:BITE:ENTRANCE:(+10,2d9)
+F:BASH_DOOR | SHORT_SIGHTED | NO_FEAR | HURT_LITE
+S:SPELL_PCT_15
+S:SCARE
+D:它在地牢的墨黑中等你,似乎完全用爪子和牙齿制成.
+
+
+N:114:巨人
+W:11:1
+G:G:U
+I:2:30d4:2
+A:15:1:0:7
+P:[+5,1d4]
+B:HIT:HURT:(+6,4d9)
+F:DROP_100 | OPEN_DOOR | BASH_DOOR | SMART
+S:SPELL_PCT_15 | POW_6
+S:BOULDER
+D:身高3人,这个猛烈的对手 粗糙地武装着一个伟大的俱乐部。
+
+
+N:115:被诅咒者乌尔多
+W:11:10
+G:@:U1
+I:2:14d4:1
+A:15:6:1:11
+P:[+13,3d4]
+B:HIT:HURT:(+16,2d7)
+S:SPELL_PCT_75 | POW_21
+S:ARROW1
+F:UNIQUE | MAN | MALE | DROP_100 | ESCORT | SMART
+F:DROP_GOOD | OPEN_DOOR | BASH_DOOR | TAKE_ITEM | UNLOCK_DOOR
+F:CRIPPLING
+D:乌尔芳之子,黑族,在无数之泪之战中,与精灵的叛国首领.
+
+
+# Must leave Aldor at index 117.
+N:117:复生之王阿尔多
+W:11:100
+G:W:R
+I:2:8d4:0
+A:10:12:5:12
+P:[+8,3d4]
+B:TOUCH:LOSE_CON:(+15)
+B:HIT:HURT:(+15,2d9)
+F:UNIQUE | MALE | SMART
+F:DROP_100 | DROP_GREAT | OPEN_DOOR | SPECIAL_GEN
+F:UNDEAD | HURT_LITE | RES_COLD | TERRITORIAL
+F:NO_FEAR | RES_POIS | NO_CONF | NO_SLEEP | RES_CRIT
+S:SPELL_PCT_20
+S:SLOW | HOLD
+D:诺尔多尔回到中土之前的一位人王,莫尔戈斯的黑魔力一直将他的精神束缚在这个地
+D:方,远离曼陀斯的大厅,他阵列精细,在鬼手指中握着长长的刀片.
+
+
+###############################################################################
+# Dungeon level 12
+###############################################################################
+
+# Must leave Easterling spy at index 121.
+N:121:东方人间谍
+W:12:3
+G:@:D
+I:2:8d4:1
+A:5:12:15:8
+P:[+13,1d4]
+B:HIT:HURT:(+12,1d8)
+F:MAN | MALE | DROP_33 | OPEN_DOOR | UNLOCK_DOOR
+F:SMART
+S:SPELL_PCT_20 | POW_15
+S:ARROW1 | SHRIEK
+D:然而莫高斯既非狼所为,也非鲍罗格所为,或龙所为,莫高斯既未成其灭,惟为人之叛逆
+D:,他与近日从远东来贝勒连德,陷于莫高斯之摇荡之下者,同为一民.
+
+
+N:122:暗影蝙蝠
+W:12:4
+G:b:D1
+I:4:2d4:-2
+A:15:10:4:7
+P:[+19,1d4]
+B:BITE:HURT:(+17,2d5)
+F:FLYING | RAND_50 | TERRITORIAL | HURT_LITE
+D:一片阴暗的闪烁
+
+
+N:123:苏尔劳科
+W:12:2
+G:R:W
+I:2:5d4:0
+A:10:7:5:10
+P:[+14,2d4]
+B:HIT:BATTER:(+14,3d5)
+F:BASH_DOOR | INVISIBLE | RES_CRIT | RES_POIS
+F:FLYING | RAND_50
+F:RAUKO | SMART
+D:风魂,屈从于摩诃斯的意志.
+
+
+N:124:幼年火龙
+W:12:6
+G:d:R
+I:2:10d4:0
+A:30:5:2:9
+P:[+11,1d4]
+B:BITE:FIRE:(+13,2d5)
+F:BASH_DOOR | DRAGON | RAND_25 | FRIEND | TERRITORIAL
+F:RES_FIRE | HURT_COLD
+S:SPELL_PCT_20 | POW_6
+S:BRTH_FIRE
+D:不到几个月,这只年轻的龙已经像人一样大,开始使用它可怕的呼吸.
+
+
+N:125:黑乌尔方
+W:12:10
+G:@:s
+I:2:15d4:1
+A:15:6:1:11
+P:[+13,4d4]
+B:HIT:HURT:(+19,2d8)
+F:UNIQUE | MAN | MALE | DROP_2D2 | ESCORT | SMART
+F:DROP_GOOD | OPEN_DOOR | BASH_DOOR | TAKE_ITEM
+F:OPPORTUNIST
+S:SPELL_PCT_5 | POW_18 | RALLY
+D:乌尔芳是复活节派的伟大领袖,并带领他们背叛,他和他的儿子们曾经公开宣誓效忠高
+D:精灵,但被秘密地收纳了莫尔戈斯的酬劳.
+
+
+# Duruin (red flame of the night)
+N:126:最弱小的炎魔杜鲁因
+W:12:30
+G:R:o
+I:2:28d4:-3
+A:5:7:1:12
+P:[+13,4d4]
+B:HIT:FIRE:(+18,2d12)
+B:WHIP:DISARM:(+14,3d6)
+F:UNIQUE | MALE | SMART | GLOW
+F:DROP_1D2 | DROP_100 | DROP_GREAT
+F:NO_FEAR | BASH_DOOR
+F:RAUKO | RES_FIRE | HURT_COLD
+D:威力的恶魔瓦拉鲁卡尔,是摩高斯最强大的仆人之一,而且广受敬畏。在你站立之前,
+D:夜之火,是一个被火和阴影包裹的伟大人物,他握着烈剑和鞭子。
+
+
+###############################################################################
+# Dungeon level 13
+###############################################################################
+
+N:131:狼人
+W:13:1
+G:C:U
+I:3:12d4:0
+A:15:9:7:9
+P:[+14,2d4]
+B:CLAW:WOUND:(+16,3d5)
+B:BITE:POISON:(+13,2d9)
+F:RAND_25 | OPEN_DOOR | BASH_DOOR
+F:WOLF | FRIEND | SMART
+D:不只是狼,有些邪恶的灵魂 潜伏在那些闪耀的眼睛后面。
+
+
+N:132:暗影蛛
+W:13:1
+G:M:D
+I:3:14d4:-2
+A:15:6:3:8
+P:[+10,1d4]
+B:BITE:BLIND:(+11,2d9)
+F:SPIDER | RES_POIS
+F:HURT_LITE | TERRITORIAL
+D:黑蜘蛛的花环被阴影笼罩着
+
+
+N:133:暗影
+W:13:3
+G:W:d
+I:2:3d4:0
+A:0:6:10:8
+P:[+13,3d4]
+B:TOUCH:DARK:(+16,2d5)
+F:INVISIBLE | RAND_25
+F:PASS_DOOR | UNDEAD | RES_COLD | HURT_LITE | SMART
+F:NO_FEAR | RES_POIS | NO_CONF | NO_SLEEP | RES_CRIT
+D:似乎只是房间里的一片黑暗 却缠着你
+
+
+N:134:蓝宝石蛇
+W:13:3
+G:s:B
+I:2:8d4:0
+A:15:6:3:6
+P:[+9,5d4]
+B:BITE:COLD:(+13,2d6)
+F:SERPENT | ATTR_MULTI | RAND_25
+F:RES_COLD | HURT_FIRE
+S:SPELL_PCT_20 | POW_6
+S:BRTH_COLD
+D:一条大蛇,有蓝宝石的鳞片,冰冷的包围着它
+
+
+N:135:埃鲁曼的巨人吉利姆
+W:13:10
+G:G:w
+I:2:35d4:2
+A:15:5:0:10
+P:[+9,1d4]
+B:HIT:COLD:(+10,4d9)
+F:DROP_1D2 | DROP_GOOD | OPEN_DOOR | BASH_DOOR
+F:RES_COLD
+F:UNIQUE | MALE | SMART
+S:SPELL_PCT_20 | POW_10
+S:BOULDER
+D:被称为冬至北方的巨人,他甚至高在巨人中,他的名字在许多土地上受到诅咒.
+
+
+###############################################################################
+# Dungeon level 14
+###############################################################################
+
+N:141:红宝石蛇
+W:14:3
+G:s:R
+I:2:8d4:0
+A:15:6:3:7
+P:[+10,5d4]
+B:BITE:FIRE:(+14,2d6)
+F:SERPENT | ATTR_MULTI | RAND_25
+F:RES_FIRE | HURT_COLD
+S:SPELL_PCT_20 | POW_6
+S:BRTH_FIRE
+D:一条大蛇,有闪烁的红宝石,从它发出的强烈的热量。
+
+
+N:142:蠕动恐怖
+W:14:4
+G:H:g
+I:1:14d4:-2
+A:10:8:5:11
+P:[+13,2d4]
+B:CLAW:ACID:(+18,3d10)
+F:BASH_DOOR | NO_FEAR | HURT_LITE
+S:SPELL_PCT_15
+S:SCARE
+D:它会划破地板,爬到你的头上, 想到它会让你在脑海中流泪
+
+
+N:143:林劳科
+W:14:1
+G:R:B
+I:2:10d4:0
+A:10:6:3:12
+P:[+14,2d4]
+B:HIT:COLD:(+15,2d8)
+F:BASH_DOOR | SMART
+F:RES_COLD | HURT_FIRE | RAUKO
+D:寒冷的气息在空中悬浮着,几乎是一个人的气息。冷冷的光滑的刀片就在它的手中。
+
+
+# Delthauri (abominable horror)
+N:145:恐怖炎魔德尔陶尔
+W:14:20
+G:R:g
+I:2:32d4:-3
+A:5:7:1:14
+P:[+15,4d4]
+B:HIT:FIRE:(+20,3d10)
+B:WHIP:DISARM:(+16,3d8)
+F:UNIQUE | MALE | SMART | GLOW
+F:DROP_1D2 | DROP_100 | DROP_GREAT
+F:NO_FEAR | BASH_DOOR
+F:RAUKO | RES_FIRE | HURT_COLD
+S:SPELL_PCT_15
+S:SCARE
+D:有些人称巴尔罗格人为恐怖恶魔,但没有人能像德尔陶那样激起恐惧。 他周围的空气
+D:充满了威胁。
+
+
+N:146:巨人南
+W:14:30
+G:G:G
+I:2:40d4:2
+A:15:5:0:11
+P:[+11,1d4]
+B:HIT:HURT:(+15,3d13)
+F:DROP_1D2 | DROP_GOOD | DROP_CHOSEN | OPEN_DOOR | BASH_DOOR
+F:UNIQUE | MALE | SMART
+S:SPELL_PCT_10 | POW_12
+S:BOULDER
+D:他被称为夏南巨星,他像棵大树一样高耸在你上面,他右手握着你们所见过最长的剑.
+
+
+###############################################################################
+# Dungeon level 15
+###############################################################################
+
+N:151:洞穴巨怪
+W:15:1
+G:T:u
+I:2:18d4:0
+A:15:4:0:4
+P:[+11,2d4]
+B:HIT:BATTER:(+13,4d7)
+B:BITE:WOUND:(+12,2d11)
+F:MALE | FRIEND | DROP_33 | REGENERATE | OPEN_DOOR
+F:BASH_DOOR | TROLL | HURT_LITE | SMART | NO_FEAR
+F:KNOCK_BACK
+D:巨怪的猛兽 似乎来自地球深处
+
+
+N:152:翡翠蛇
+W:15:3
+G:s:G
+I:2:8d4:0
+A:15:7:3:9
+P:[+11,5d4]
+B:BITE:POISON:(+15,2d6)
+F:SERPENT | ATTR_MULTI | RAND_25
+F:RES_POIS
+S:SPELL_PCT_20 | POW_6
+S:BRTH_POIS
+D:一条大蛇,有光泽的翡翠, 有毒的蒸汽包围着它。
+
+
+# Must leave at index 153, used by monster Song of Oaths.
+N:153:誓约幽魂
+W:15:6
+G:W:D
+I:2:12d4:0
+A:10:11:10:10
+P:[+14,3d4]
+B:TOUCH:HUNGER:(+25)
+F:UNDEAD | RES_COLD | SMART | HURT_LITE
+F:NO_FEAR | RES_POIS | NO_CONF | NO_SLEEP | RES_CRIT
+F:OPEN_DOOR
+S:SPELL_PCT_20
+S:HOLD
+D:一种似乎由虚空形成的图, 它奇怪的人形被遮蔽在阴影中, 它伸向你。
+
+
+# Must leave Cat warrior at index 154.
+N:154:猫战士
+W:15:1
+G:f:U
+I:3:8d4:0
+A:20:10:10:5
+P:[+15,1d4]
+B:CLAW:WOUND:(+18,1d9)
+F:FRIENDS | OPEN_DOOR | UNLOCK_DOOR | BASH_DOOR | SMART
+F:DROP_33
+F:EXCHANGE_PLACES
+D:一只大猫站得像个男人,你无法分辨它长的囊爪是否自然,它的速度和敏捷性都惊人。
+
+
+###############################################################################
+# Dungeon level 16
+###############################################################################
+
+N:161:紫晶蛇
+W:16:3
+G:s:v
+I:2:8d4:-2
+A:15:7:3:9
+P:[+12,5d4]
+B:BITE:DARK:(+16,2d6)
+F:SERPENT | RAND_25
+F:HURT_LITE | ATTR_MULTI
+S:SPELL_PCT_20 | POW_6
+S:BRTH_DARK
+D:一条大蛇,有深色的光泽, 阴影在它接近的时候变暗。
+
+
+N:162:凯门劳科
+W:16:2
+G:R:s
+I:2:10d4:0
+A:10:6:0:14
+P:[+12,4d4]
+B:HIT:SHATTER:(+11,4d6)
+F:BASH_DOOR | TUNNEL_WALL | STONE | RAUKO | SMART
+F:RES_COLD | RES_FIRE
+F:RES_POIS | RES_CRIT
+D:看来安格班德现在反对你的石头
+
+
+N:163:怪诞者
+W:16:5
+G:H:W
+I:4:10d4:0
+A:0:10:10:10
+P:[-5,8d4]
+B:CLAW:WOUND:(+16,3d9)
+F:HIDDEN_MOVE | RES_COLD | RES_FIRE | STONE
+F:OPEN_DOOR | BASH_DOOR | MINDLESS
+F:NO_FEAR | RES_POIS | NO_CONF | NO_SLEEP | NO_CRIT
+#D:A marble statue of a nightmare creature with claws like blades.
+D:巨大的巨石雕刻 巨大的岩石 形成凡人般的嘲讽 邪恶的和邪恶的 沉浸在他们沉默的
+D:每一个转弯 都凝视着飞跃而死
+
+
+# Must leave Young cold-drake at index 164.
+N:164:幼年霜龙
+W:16:6
+G:d:w
+I:2:30d4:0
+A:30:8:2:13
+P:[+11,2d4]
+B:CLAW:HURT:(+16,3d11)
+B:BITE:WOUND:(+12,2d21)
+F:DROP_1D2 | DROP_GOOD
+F:SMART | TERRITORIAL
+F:BASH_DOOR | DRAGON
+S:SPELL_PCT_20
+S:CONF | SCARE | HOLD
+D:并非所有龙都有火的天赋,但几乎不需要——鞭毛尾巴,大爪,尖牙,和迷幻的眼睛....
+D:..
+
+
+N:165:守门者乌穆伊扬
+W:16:15
+G:f:y
+I:3:12d4:0
+A:20:13:10:8
+P:[+20,1d4]
+B:CLAW:WOUND:(+25,1d11)
+F:ESCORT | UNIQUE | MALE | OPEN_DOOR | BASH_DOOR | SMART
+F:DROP_100 | UNLOCK_DOOR | DROP_GOOD
+S:SPELL_PCT_50 | POW_21
+S:ARROW2
+D:这只猫看起来比大多数都老,而且更狡猾,他长期守护着泰维多堡垒的入口.
+
+
+# Belegwath (mighty shadow)
+N:166:阴影炎魔贝勒格瓦斯
+W:16:20
+G:R:v
+I:2:36d4:-5
+A:5:9:1:15
+P:[+17,4d4]
+B:HIT:FIRE:(+22,2d14)
+B:WHIP:DISARM:(+18,3d8)
+F:UNIQUE | MALE | SMART | GLOW
+F:DROP_1D2 | DROP_100 | DROP_GREAT
+F:NO_FEAR | BASH_DOOR
+F:RAUKO | RES_FIRE | HURT_COLD
+D:一个堕落的虚荣, 巨大的影子的翅膀, 围绕他而来。对于许多伊卢瓦达的子孙来说,
+D:这是他们最后的愿景。
+
+
+N:167:幽灵
+W:16:6
+G:w:w
+I:2:8d4:0
+A:10:12:8:12
+P:[+10]
+B:TOUCH:COLD:(+20,2d10)
+B:TOUCH:LOSE_GRA:(+30)
+F:RAND_25
+F:UNDEAD | FRIENDS | RES_COLD | SMART | HURT_LITE
+F:NO_FEAR | RES_POIS | NO_CONF | NO_SLEEP | RES_CRIT
+F:PASS_WALL
+D:一只无足轻重的斑点,几乎看不见,它的眼睛在被破坏的脸部形成两个暗坑.
+
+
+###############################################################################
+# Dungeon level 17
+###############################################################################
+
+N:171:戈埚洛斯蜘蛛
+W:17:1
+G:M:r
+I:2:18d4:-1
+A:15:8:3:11
+P:[+14,1d4]
+B:BITE:ENTRANCE:(+16,2d13)
+F:BASH_DOOR | SPIDER | HURT_LITE | RES_POIS | SMART
+F:TERRITORIAL
+D:这个大蜘蛛是恩光,恩戈利安特人 所铺设的一条大胸针,位于厄里德高尔哥罗斯的山
+D:上,有些人已经向北走去,然后爬到最黑暗的据点。
+
+
+N:172:巨狼人
+W:17:1
+G:C:D1
+I:3:14d4:0
+A:15:11:5:10
+P:[+18,2d4]
+B:CLAW:WOUND:(+20,3d7)
+B:BITE:POISON:(+17,2d11)
+F:RAND_25 | OPEN_DOOR | BASH_DOOR
+F:WOLF | FRIEND | SMART
+D:一只眼睛发光的狼 有着人情味
+
+
+N:173:精金蛇
+W:17:3
+G:s:w
+I:2:8d4:0
+A:15:8:3:9
+P:[+13,5d4]
+B:BITE:WOUND:(+17,3d6)
+F:SERPENT | ATTR_MULTI | RAND_25
+F:RES_FIRE | RES_COLD | RES_POIS
+S:SPELL_PCT_30 | POW_6
+S:BRTH_FIRE | BRTH_COLD | BRTH_POIS | BRTH_DARK
+D:一条金刚石的巨蛇 它闪烁着棱光的花胡
+
+
+N:174:次级吸血鬼
+W:17:1
+G:v:s
+I:3:8d4:0
+A:20:9:7:11
+P:[+21,1d4]
+B:CLAW:WOUND:(+22,3d5)
+B:BITE:LOSE_CON:(+17,2d7)
+F:FLYING | RAND_25 | OPEN_DOOR | UNLOCK_DOOR
+F:HURT_LITE | SMART
+D:它迅速回转 像一只伟大的蝙蝠 虽然没有一只蝙蝠能藏在它眼后
+
+
+# Must leave Cat assassin at index 175.
+N:175:猫刺客
+W:17:3
+G:f:D
+I:3:8d4:0
+A:5:12:15:5
+P:[+19,1d4]
+B:CLAW:WOUND:(+20,1d11)
+F:INVISIBLE | OPEN_DOOR | UNLOCK_DOOR | BASH_DOOR | SMART
+F:DROP_100 | FRIEND
+S:SPELL_PCT_50 | POW_23
+S:ARROW1
+D:黑喷射的猫在阴暗中闪烁,即使它发射其残忍的弓,也很难辨别.
+
+
+N:176:蠕虫斯卡萨
+W:17:30
+G:d:B
+I:2:35d4:0
+A:30:9:2:18
+P:[+14,2d4]
+B:CLAW:HURT:(+20,3d11)
+B:BITE:WOUND:(+17,2d21)
+F:UNIQUE | MALE | TERRITORIAL
+F:DROP_2D2 | DROP_GOOD | SMART
+F:BASH_DOOR | DRAGON
+S:SPELL_PCT_15
+S:CONF | SCARE | HOLD
+D:长而细的虫子,在地板上粘合,他的爪子很尖锐,用某种力量,狡猾,或者背叛,他的囤积
+D:对于一个幼虫来说是很大的.
+
+
+# Oikeroi only ever appears in the escort of Tevildo.
+N:177:特维尔多之守卫奥伊克罗伊
+W:17:15
+G:f:o
+I:3:18d4:0
+A:15:13:10:9
+P:[+21,1d4]
+B:CLAW:WOUND:(+28,1d11)
+F:UNIQUE | MALE | OPEN_DOOR | BASH_DOOR | SMART
+F:UNLOCK_DOOR | UNIQUE_FRIEND | DROP_1D2 | DROP_GOOD
+D:一只凶猛而凶猛的猫 而不是泰维多的猫 永远站在他身边
+
+
+###############################################################################
+# Dungeon level 18
+###############################################################################
+
+# Must leave Young fire-drake at index 181.
+N:181:幼年火龙
+W:18:6
+G:d:r
+I:2:30d4:0
+A:30:9:2:16
+P:[+13,2d4]
+B:CLAW:HURT:(+18,3d11)
+B:BITE:FIRE:(+14,2d21)
+F:DROP_1D2 | DROP_GOOD
+F:SMART | TERRITORIAL
+F:BASH_DOOR | DRAGON
+F:RES_FIRE | HURT_COLD
+S:SPELL_PCT_30 | POW_16
+S:BRTH_FIRE | SCARE
+D:......没有听到脚,虽然大地震动。当小龙渴了,他朝他暗门抽了烟。火焰在地上挥舞
+D:,他独自死于红火;他的骨头在热火中灰烬。
+
+
+N:182:疾冲恐怖
+W:18:5
+G:H:r
+I:4:6d4:0
+A:10:14:3:14
+P:[+20,2d4]
+B:BITE:HALLU:(+22,2d9)
+F:BASH_DOOR | RAND_25 | NO_FEAR
+S:SPELL_PCT_15
+S:SCARE
+D:没有什么比狼大得多,但更迅速,很难理解是什么邪恶思想先把这个带入了世界。你宁
+D:愿不亲眼看到它。
+
+
+N:183:幽魂
+W:18:4
+G:W:s
+I:2:14d4:0
+A:10:15:15:15
+P:[+13,4d4]
+B:TOUCH:DARK:(+26,2d8)
+F:UNDEAD | RES_COLD | SMART
+F:NO_FEAR | RES_POIS | NO_CONF | NO_SLEEP | RES_CRIT
+F:HURT_LITE | OPEN_DOOR
+S:SPELL_PCT_10
+S:HOLD | SLOW
+D:虚空的形状,曾经也许就是人或精灵,但通过莫戈斯的黑术行走,作为他的仆人。无声
+D:无息地闻着空气,转过这里,然后就那样。
+
+
+N:184:乌鲁劳科
+W:18:1
+G:R:R
+I:2:4d4:3
+A:10:8:2:14
+P:[+15,2d4]
+B:HIT:FIRE:(+26,4d8)
+F:BASH_DOOR | SMART
+F:RAUKO | RES_FIRE | HURT_COLD
+D:一种纯火焰,光亮的视线和难以分辨形状。 引导太阳的阿里安的相对性较低,也许是
+D:在世时向梅尔科的旗帜飞去的。
+
+
+N:185:猫王特维尔多
+W:18:10
+G:f:u
+I:3:14d4:0
+A:15:14:10:10
+P:[+22,1d4]
+B:CLAW:WOUND:(+26,1d13)
+F:UNIQUE | MALE | OPEN_DOOR | BASH_DOOR | SMART
+F:UNLOCK_DOOR | UNIQUE_FRIEND | DROP_1D2 | DROP_GREAT
+F:CRUEL_BLOW
+D:被誉为残忍的猫族 不知这猛烈的战士是皇室成员吗?
+
+
+# Turkano (powerful commander)
+N:186:炎魔首领图尔卡诺
+W:18:20
+G:R:b
+I:2:40d4:-3
+A:5:9:1:19
+P:[+19,5d4]
+B:HIT:FIRE:(+24,2d16)
+B:WHIP:DISARM:(+20,3d8)
+F:UNIQUE | MALE | SMART | GLOW
+F:DROP_1D2 | DROP_100 | DROP_GREAT
+F:ESCORTS | NO_FEAR | BASH_DOOR
+F:RAUKO | RES_FIRE | HURT_COLD
+D:所有巴尔罗格人都被安格班德的强者所拥戴,并迅速服从,但图尔卡诺是真正的战斗指
+D:挥者,带领一大批劳卡尔人为他的落下的主人带来荣耀之后的荣耀.
+
+
+###############################################################################
+# Dungeon level 19
+###############################################################################
+
+# Made more 'rare' than other ancient serpents because they occur natively
+# before Morgoth's throne room and are seen much more.
+N:191:远古蓝宝石蛇
+W:19:6
+G:S:B
+I:2:10d4:0
+A:15:8:2:10
+P:[+15,6d4]
+B:BITE:COLD:(+19,2d9)
+F:SERPENT | ATTR_MULTI | RAND_25
+F:RES_COLD | HURT_FIRE
+S:SPELL_PCT_20 | POW_10
+S:BRTH_COLD
+D:巨大的蛇状状状,有蓝宝石的鳞片,霜从头到尾覆盖着它.
+
+
+# Must leave Troll guard at index 192.
+N:192:巨怪守卫
+W:19:1
+G:T:s
+I:2:20d4:0
+A:15:5:0:5
+P:[+14,3d4]
+B:HIT:BATTER:(+18,4d8)
+F:FRIENDS | DROP_33 | REGENERATE | NO_FEAR
+F:OPEN_DOOR | BASH_DOOR | TROLL | HURT_LITE | SMART
+F:KNOCK_BACK
+D:巨怪中最庞大最坚韧的被带入哥特莫格的火车,他们受过战争训练,并获得深色的装甲
+D:和巨大的凶残武器.
+
+
+N:193:吸血鬼
+W:19:1
+G:v:W
+I:3:10d4:0
+A:20:11:7:13
+P:[+24,1d4]
+B:CLAW:WOUND:(+25,3d5)
+B:BITE:LOSE_STR_CON:(+20,2d9)
+F:FLYING | RAND_25 | OPEN_DOOR | UNLOCK_DOOR
+F:HURT_LITE | SMART
+D:夜魔侠的蝙蝠形,大小像人
+
+
+N:194:无名之物
+W:19:1
+G:N:s
+I:1:70d4:0
+A:5:5:0:14
+P:[+7,6d4]
+B:CRUSH:ACID:(+17,5d10)
+F:BASH_DOOR | TUNNEL_WALL | REGENERATE | MINDLESS | TERRITORIAL
+F:RAND_25 | RAND_50 | FORCE_DEPTH
+D:'远在矮人最深处的探索之下,世界被无名之物所笼罩......'它就像一个巨大的小熊,
+D:在地底的根部中吃着它的道路.
+
+
+N:195:金史矛革
+W:19:30
+G:d:y1
+I:3:35d4:0
+A:30:9:2:19
+P:[+14,2d4]
+B:CLAW:HURT:(+23,3d11)
+B:BITE:FIRE:(+19,2d21)
+F:UNIQUE | MALE
+F:DROP_2D2 | DROP_GOOD | SMART | FLYING | TERRITORIAL
+F:BASH_DOOR | DRAGON
+F:RES_FIRE | HURT_COLD
+S:SPELL_PCT_20 | POW_20
+S:BRTH_FIRE | CONF | HOLD
+D:一只有青春的好奇心的龙——但是一只年轻的龙仍然是致命的敌人,这只龙飞过大翅
+D:膀上的黑暗大厅.
+
+
+N:196:贡多林叛徒迈格林
+W:19:100
+G:@:D1
+I:2:15d4:2
+A:15:15:5:18
+P:[+23,5d4]
+B:HIT:HURT:(+33,2d8)
+F:UNIQUE | ELF | MALE | DROP_1D2 | UNLOCK_DOOR | DROP_CHOSEN
+F:DROP_GREAT | OPEN_DOOR | BASH_DOOR | TAKE_ITEM | SMART
+F:RIPOSTE
+D:由他父亲Eol(暗精灵)命名为"Sharp-glance". Maeglin在贡多林国王Turgon的劝告中
+D:关系密切,却背叛了他给黑敌Morgoth Bauglir,谁能说出命运的曲折最终把他带到了
+D:那个暗国王的深殿?
+
+
+###############################################################################
+# Dungeon level 20
+###############################################################################
+
+N:201:远古红宝石蛇
+W:20:3
+G:S:R
+I:2:10d4:0
+A:15:8:2:12
+P:[+16,6d4]
+B:BITE:FIRE:(+20,2d9)
+F:SERPENT | ATTR_MULTI | RAND_25
+F:RES_FIRE | HURT_COLD
+S:SPELL_PCT_20 | POW_10
+S:BRTH_FIRE
+D:巨大的蛇状体被红宝石的鳞片覆盖 烟雾从鼻孔中升起 周围的极端热量让你喘气
+
+
+N:202:巨型霜龙
+W:20:6
+G:D:W
+I:2:50d4:0
+A:30:9:0:18
+P:[+13,2d4]
+B:CLAW:HURT:(+21,3d13)
+B:BITE:WOUND:(+16,2d23)
+F:DROP_2D2 | DROP_GOOD | SMART | TERRITORIAL
+F:BASH_DOOR | DRAGON
+S:SPELL_PCT_20
+S:CONF | SCARE | HOLD
+D:龙不会停止生长,可能达到可怕的大小,最古老的龙既庞大又狡猾,超出了凡人的理解.
+
+
+# Must leave Silent watcher at index 203.
+N:203:沉默的守望者
+W:20:10
+G:H:s
+I:2:10d4:0
+A:5:0:20:15
+P:[-5,8d4]
+F:NEVER_MOVE | RES_COLD | RES_FIRE
+F:STONE | SHORT_SIGHTED
+F:NO_FEAR | RES_POIS | NO_CONF | NO_SLEEP | NO_CRIT
+S:SPELL_PCT_100
+S:SCREECH
+D:他们象许多高贵的人物一样,坐在宝座上。他们各有三具躯体,三只头朝向外,向内,向
+D:着门道。头部有秃鹫的面,膝上有爪状的手,他们好像用石块、石块和石块雕刻出来,
+D:而自己却知道:那卧在其中,那确是恶灵,他们知道敌人的踪迹,无论他们是明目张胆的
+D:,他们都不得进去,也不得逃跑。
+
+
+N:204:格瓦斯劳科
+W:20:4
+G:R:D
+I:2:8d4:-3
+A:10:8:5:16
+P:[+18,3d4]
+B:HIT:DARK:(+18,2d8)
+F:BASH_DOOR | SMART
+F:RAUKO | HURT_LITE
+D:黑暗之魂本身,在他黑色的旗帜被举起时,很容易摇摆到梅尔科的一边,以藐视伊卢瓦
+D:塔尔.
+
+
+N:205:狼人之父德劳格卢因
+W:20:15
+G:C:W
+I:3:22d4:0
+A:20:17:5:15
+P:[+24,3d4]
+B:CLAW:WOUND:(+26,3d9)
+B:BITE:POISON:(+23,2d13)
+F:UNIQUE | MALE | ESCORT | SMART
+F:RAND_25 | DROP_1D2 | DROP_CHOSEN
+F:OPEN_DOOR | BASH_DOOR | WOLF
+D:德劳格卢因为索伦提供了可怕的个人警卫,他是一只巨大的狼,有人类精神,是同类的
+D:酋长.
+
+
+# Vallach (powerful leaping flame)
+N:206:骤焰炎魔瓦拉赫
+W:20:20
+G:R:y
+I:3:44d4:-3
+A:5:12:1:19
+P:[+21,5d4]
+B:HIT:FIRE:(+26,3d12)
+B:WHIP:DISARM:(+22,3d8)
+F:UNIQUE | MALE | SMART | GLOW
+F:DROP_1D2 | DROP_100 | DROP_GREAT
+F:NO_FEAR | BASH_DOOR
+F:RAUKO | RES_FIRE | HURT_COLD
+D:一种巨大的人形,在火焰和黑暗中都隐蔽着。他挥舞着一把残酷的火斧,在这样的情况
+D:下,他动作比可能的速度还要快。
+
+
+###############################################################################
+# Dungeon level 21
+###############################################################################
+
+N:211:远古蜘蛛
+W:21:3
+G:M:g
+I:2:20d4:0
+A:15:8:3:16
+P:[+19,1d4]
+B:BITE:POISON:(+22,2d19)
+F:SMART
+F:BASH_DOOR | SPIDER | RES_POIS | TERRITORIAL
+D:其巨大的膨胀体滴入毒液 血清是无毒液
+
+
+N:212:远古翡翠蛇
+W:21:3
+G:S:G
+I:2:10d4:0
+A:15:9:2:13
+P:[+17,6d4]
+B:BITE:POISON:(+21,2d9)
+F:SERPENT | ATTR_MULTI | RAND_25
+F:RES_POIS
+S:SPELL_PCT_20 | POW_10
+S:BRTH_POIS
+D:一种巨大的蛇状状状,有翡翠的鳞片,被有毒蒸气云所覆盖。
+
+
+N:213:吸血鬼领主
+W:21:2
+G:v:v1
+I:3:12d4:0
+A:20:11:7:15
+P:[+26,1d4]
+B:CLAW:WOUND:(+29,3d7)
+B:BITE:LOSE_ALL:(+24,2d9)
+F:FLYING | OPEN_DOOR | BASH_DOOR | UNLOCK_DOOR | RAND_25
+F:SMART | HURT_LITE
+D:像是优雅的人类蝙蝠 它的黑眼睛视周围的一切为猎物
+
+
+N:214:精灵克星达戈希尔
+W:21:15
+G:T:r
+I:2:24d4:0
+A:15:6:0:10
+P:[+17,4d4]
+B:HIT:BATTER:(+17,4d10)
+F:UNIQUE | ESCORT | DROP_1D2 | DROP_GOOD | REGENERATE | NO_FEAR
+F:OPEN_DOOR | BASH_DOOR | TROLL | MALE | HURT_LITE | SMART
+F:ELFBANE | KNOCK_BACK
+D:一群铁板上生锈的巨怪 他带领一群被敬畏的巨怪卫队
+
+
+N:215:恐怖目光戈斯提尔
+W:21:30
+G:D:B
+I:2:60d4:0
+A:30:13:0:22
+P:[+14,2d4]
+B:CLAW:HURT:(+24,3d13)
+B:BITE:WOUND:(+19,2d23)
+F:UNIQUE | MALE | TERRITORIAL
+F:DROP_2D2 | DROP_GREAT | SMART
+F:BASH_DOOR | DRAGON
+S:SPELL_PCT_20
+S:CONF | SCARE | HOLD
+D:当虫子的目光如此致命时,他又需要什么?
+
+
+###############################################################################
+# Dungeon level 22
+###############################################################################
+
+N:221:远古紫晶蛇
+W:22:3
+G:S:v
+I:2:10d4:-3
+A:15:10:2:14
+P:[+18,6d4]
+B:BITE:DARK:(+22,2d9)
+F:SERPENT | RAND_25
+F:HURT_LITE | ATTR_MULTI
+S:SPELL_PCT_20 | POW_10
+S:BRTH_DARK
+D:一条大蛇,被天花板所覆盖,它被阴影笼罩。
+
+
+N:222:巨型火龙
+W:22:6
+G:D:r
+I:2:50d4:0
+A:30:12:0:20
+P:[+14,2d4]
+B:CLAW:HURT:(+23,3d13)
+B:BITE:FIRE:(+18,2d23)
+F:DROP_2D2 | DROP_GOOD | SMART | TERRITORIAL
+F:BASH_DOOR | DRAGON
+F:RES_FIRE | HURT_COLD
+S:SPELL_PCT_30 | POW_24
+S:BRTH_FIRE | HOLD | SCARE
+D:最早的和最大的德甲很可能有积聚的大型囤积物,因为即使在安格班德的坑中,夜叉的
+D:牙齿和爪子可能无法区分,谁能与龙的火焰相比呢?
+
+
+N:223:希斯劳科
+W:22:2
+G:R:B1
+I:3:4d4:0
+A:10:9:3:18
+P:[+17,4d4]
+B:ENGULF:HALLU:(+27,4d5)
+F:PASS_DOOR | INVISIBLE | RES_CRIT | RES_POIS
+F:FLYING | RAND_50
+F:RAUKO | SMART
+D:安邦德深处有许多烟雾和奇异的空气,少数不是不整齐的,但很少用这种主动的恶意来
+D:移动. .
+
+
+N:224:黑暗蜘蛛尸罗
+W:22:30
+G:M:D1
+I:2:22d4:-3
+A:20:8:3:16
+P:[+20,2d4]
+B:BITE:ENTRANCE:(+25,2d15)
+F:UNIQUE | FEMALE | TERRITORIAL
+F:SMART | BASH_DOOR | SPIDER
+F:HURT_LITE | RES_POIS
+D:乌戈利安特的线似乎真的在这个大蜘蛛身上 因为她周围的地牢 被它吸光了 她用它
+D:来织她的致命的网
+
+
+# Lungorthin (master of the guard in Angband)
+N:225:炎魔之王隆戈斯
+W:22:20
+G:R:w
+I:2:48d4:-3
+A:5:14:1:21
+P:[+23,5d4]
+B:HIT:FIRE:(+28,2d18)
+B:WHIP:DISARM:(+24,3d10)
+F:UNIQUE | MALE | SMART | GLOW
+F:DROP_1D2 | DROP_100 | DROP_GREAT
+F:NO_FEAR | BASH_DOOR
+F:RAUKO | RES_FIRE | HURT_COLD
+S:SPELL_PCT_10 | POW_10
+S:BRTH_FIRE
+D:龙哥汀用眼光凝视你,他站在那里的地牢被他身体的热火烧焦了。
+
+
+###############################################################################
+# Dungeon level 23
+###############################################################################
+
+N:231:远古精金蛇
+W:23:3
+G:S:w
+I:2:10d4:0
+A:15:10:2:14
+P:[+19,6d4]
+B:BITE:WOUND:(+23,3d9)
+F:SERPENT | ATTR_MULTI | RAND_25
+F:RES_FIRE | RES_COLD | RES_POIS
+S:SPELL_PCT_30 | POW_10
+S:BRTH_FIRE | BRTH_COLD | BRTH_POIS | BRTH_DARK
+D:巨大的蛇形状, 上面有坚韧的鳞片。 平面上彩色的光泽。 很少有人活着看到另一个
+D:。
+
+
+N:232:无情的恐怖
+W:23:2
+G:H:G1
+I:1:100d4:0
+A:5:10:2:20
+P:[+11,3d4]
+B:BITE:POISON:(+24,6d5)
+F:BASH_DOOR | REGENERATE | NO_FEAR
+S:SPELL_PCT_25
+S:SCARE
+D:你不知道是什么创造了一个 让你感到困惑的生物—— 如果生物是正确的词。你意识
+D:到它不断吞噬自己, 却从未变小。不清楚如何杀死这种东西。
+
+
+N:233:黑龙安卡拉刚
+W:23:6
+G:d:D
+I:3:35d4:0
+A:30:11:2:22
+P:[+17,2d4]
+B:CLAW:HURT:(+29,3d11)
+B:BITE:FIRE:(+25,2d21)
+F:UNIQUE | MALE
+F:DROP_2D2
+F:DROP_GREAT | SMART | BASH_DOOR | FLYING | TERRITORIAL
+F:DRAGON | RES_FIRE | HURT_COLD
+S:SPELL_PCT_30 | POW_20
+S:BRTH_FIRE
+D:出安格班德的坑 发出翅膀的龙, 之前没有见过; 如此突然和毁灭的开始 可怕的船队
+D:, 瓦拉尔号的宿主 被赶回, 因为龙的来临 有着巨大的雷电, 和闪电, 以及暴风雨的
+D:火。
+
+
+N:234:吸血鬼使者图林格威希尔
+W:23:3
+G:v:r
+I:4:16d4:0
+A:10:15:7:20
+P:[+30,1d4]
+B:CLAW:WOUND:(+35,3d7)
+B:BITE:LOSE_ALL:(+29,2d9)
+F:UNIQUE | FEMALE
+F:DROP_2D2 | DROP_GOOD | DROP_CHOSEN | SMART
+F:FLYING | RAND_25 | OPEN_DOOR | UNLOCK_DOOR | BASH_DOOR
+F:HURT_LITE
+D:萨龙和莫戈斯之间的首席使者,她肯定是吸血鬼种族中最致命的,起初她很迷人的相遇
+D:,但她的翅膀和眼睛却将她真正的形态送出.
+
+
+###############################################################################
+# Dungeon level 24
+###############################################################################
+
+# Must leave Gothmog at index 241.
+N:241:炎魔首领高索格
+W:24:3
+G:R:r
+I:2:52d4:-3
+A:5:15:1:22
+P:[+25,6d4]
+B:HIT:FIRE:(+30,3d14)
+B:WHIP:DISARM:(+26,3d10)
+F:UNIQUE | MALE | SMART | GLOW
+F:DROP_1D2 | DROP_100 | DROP_GREAT
+F:NO_FEAR | BASH_DOOR
+F:RAUKO | RES_FIRE | HURT_COLD
+D:戈特莫格是安格班德的高级上尉和莫戈斯的私人卫队,他以杀死诺尔多精灵的两位高
+D:级国王费诺尔和芬贡而闻名,从未在战斗中被击败,他用火焰的鞭子和可怕的火气从恩
+D:戈利安特的愤怒中拯救了他的主人.
+
+
+# Must leave Ungoliant at index 242.
+N:242:编织黑暗者乌苟立安特
+W:24:3
+G:M:D
+I:2:36d4:-6
+A:20:8:3:24
+P:[+20,3d4]
+B:BITE:POISON:(+24,2d21)
+F:UNIQUE | FEMALE
+F:SMART | BASH_DOOR | TERRITORIAL
+F:SPIDER | HURT_LITE | RES_POIS
+S:SPELL_PCT_15 | POW_8
+S:BRTH_DARK
+D:这种巨大的、可怕的虚空精神以蜘蛛的形式出现,它被一团乌云包围着,因为她把一切
+D:活光吸进全身,呼吸出最黑暗的黑暗。 她总是饥饿,甚至会吃东西以避免饥饿。
+
+
+# Must leave Glaurung at index 243.
+N:243:欺诈者格劳龙
+W:24:3
+G:D:y1
+I:2:60d4:0
+A:20:10:0:24
+P:[+16,2d4]
+B:CLAW:HURT:(+29,3d15)
+B:BITE:FIRE:(+24,2d25)
+F:UNIQUE | MALE
+F:DROP_3D2 | DROP_GREAT
+F:SMART | BASH_DOOR | TERRITORIAL
+F:DRAGON | RES_FIRE | HURT_COLD
+S:SPELL_PCT_40 | POW_28
+S:BRTH_FIRE | SCARE | HOLD | CONF
+D:地狱神的金龙...
+
+
+# Gorthaur is also known as Sauron and Thu.
+# Must leave Gorthaur at index 244.
+N:244:魔苟斯之仆戈索
+W:24:3
+G:C:u
+I:3:30d4:0
+A:10:20:5:24
+P:[+29,3d4]
+B:CLAW:WOUND:(+31,3d11)
+B:BITE:POISON:(+28,2d15)
+F:UNIQUE | MALE
+F:DROP_2D2
+F:DROP_GREAT | SMART
+F:OPEN_DOOR | UNLOCK_DOOR | BASH_DOOR
+F:WOLF | ESCORT
+S:SPELL_PCT_25
+S:HOLD | SNG_OATHS
+D:他是莫戈斯最强大的仆人,他拥有自己的强大力量,他又被称为图或索伦,是一个强大
+D:的马亚,能够采取多种形式,他现在以一只有毛发和发光的眼睛的大狼出现于你面前。
+
+
+###############################################################################
+# Dungeon level 25
+###############################################################################
+
+# Morgoth is a very special monster (thus the QUESTOR flag).
+#
+# His attributes change based on his anger state. The actual attributes are
+# set in `anger_morgoth()` in `src/xtra2.c`. The table below is only for
+# reference and might be outdated.
+#
+#   Level             Evasion  Armour  Attack  Damage   Will  Perception
+#   --------------------------------------------------------------------
+#   Starting              20     5d4      20    6d10     25          10
+#   Decrowned             22     5d4      20    6d10     25          15
+#   Hurt or Sils stolen   25     7d4      30    7d10     30          20
+#   Badly Hurt            25     7d4      30    7d10     35          25
+#   Desperate             30     8d4      40    8d10     40          30
+
+# This entry has an intentional duplicate stub N:252 (just below) to prevent
+# using the ID 252 for other purposes. In `graf-tiles.prf`, R:252 is used to
+# define the tile assignment for "Morgoth without crown", whereas R:251 (this
+# record) is for "Morgoth with crown".
+N:251:黑暗之主魔苟斯
+W:25:1
+G:V:D
+I:2:160d4:7
+A:10:10:0:25
+P:[+20,5d4]
+B:HIT:SHATTER:(+20,6d10)
+F:UNIQUE | QUESTOR | MALE
+F:OPEN_DOOR | UNLOCK_DOOR | BASH_DOOR
+F:TUNNEL_WALL
+F:DROP_3D2 | DROP_GREAT | DROP_CHOSEN
+F:SMART
+F:NO_FEAR
+S:SPELL_PCT_25
+S:EARTHQUAKE | SNG_BINDING | SNG_PIERCING
+D:他是安邦坑的主人,他用永恒的愤怒发怒,他寻求永远支配世界上一切光明和善良的东
+D:西,他是人类恐惧黑暗的起源,用邪恶的力量创造了许多肮脏的生物,兽人、龙和巨魔
+D:是他最恶劣的腐败,在世界上造成许多痛苦和痛苦,以取悦他,他右手怀着强大的冥界
+D:锤子格伦德,他的恶心的面部被扭曲,被铁制成王冠,三个锡尔马里尔人永远烧死他,你
+D:必须得去那顶王冠。
+
+
+# This entry is an intentional placeholder for N:251 (just above) to prevent
+# using the ID 252 for other purposes. In `graf-tiles.prf`, R:252 is used to
+# define the tile assignment for "Morgoth without crown", whereas R:251 is for
+# "Morgoth with crown".
+N:252:黑暗之主魔苟斯（无王冠）
+
+
+###############################################################################
+# Surface monsters
+###############################################################################
+
+# Must leave Carcharoth at index 253.
+N:253:饥渴之颚卡哈洛斯
+W:25:1
+G:C:r
+I:4:30d4:0
+A:20:20:5:20
+P:[+30,2d4]
+B:BITE:POISON:(+29,2d17)
+F:UNIQUE | MALE | FORCE_DEPTH
+F:SMART
+F:WOLF
+#D:The first guard of Angband, Carcharoth, also known as 'The Red Maw',
+#D: is the greatest wolf to ever walk the earth.  He is highly
+#D: intelligent and a deadly opponent in combat.
+D:在他们面前,他们看见白昼的光辉,那一道大山门的拱门,忽然出现了一道恐怖的恐怖
+D:。他的眼睛,忽然变成昏暗的火光,他的眼睛,被烧焦了,他受了刑罚:他的下巴像坟墓
+D:一样裂开,他的牙齿赤裸,他的舌头发炎;他看见任何人来,没有遮蔽,也没有猎物,他欲
+D:从安格班德逃出。
+
+
+###############################################################################
+# Hallucinations
+###############################################################################
+
+N:301:诺多至高王费艾诺
+W:30:5
+G:@:b1
+F:UNIQUE | MALE
+
+
+N:302:露西恩·蒂努薇尔
+W:30:5
+G:@:b
+F:UNIQUE | FEMALE
+
+
+N:303:隐王辛葛
+W:30:5
+G:@:s
+F:UNIQUE | MALE
+
+
+N:304:巴拉希尔之子贝伦
+W:30:5
+G:@:u
+F:UNIQUE | MALE
+
+
+N:305:维林诺猎犬胡安
+W:30:5
+G:C:y1
+F:UNIQUE | MALE
+
+
+N:306:曼威之鹰
+W:30:5
+G:b:y
+
+
+N:307:鹰王索隆多
+W:30:10
+G:b:w
+F:UNIQUE | MALE
+
+
+N:308:树人
+W:30:10
+G:T:g
+F:MALE
+
+
+N:309:树人妻子
+W:30:10
+G:T:g
+F:FEMALE
+
+
+N:320:曼威，阿尔达气息之主
+W:30:10
+G:V:v
+F:UNIQUE | MALE
+
+
+N:321:星辰之后瓦尔达
+W:30:10
+G:V:w
+F:UNIQUE | FEMALE
+
+
+N:322:众水之主乌欧牟
+W:30:20
+G:V:b
+F:UNIQUE | MALE
+
+
+N:323:工匠奥力
+W:30:20
+G:V:r
+F:UNIQUE | MALE
+
+
+N:324:果实赐予者雅凡娜
+W:30:30
+G:V:G
+F:UNIQUE | FEMALE
+
+
+N:325:维拉审判者曼督斯
+W:30:10
+G:V:D
+F:UNIQUE | MALE
+
+
+N:326:织者薇瑞
+W:30:40
+G:V:y
+F:UNIQUE | FEMALE
+
+
+N:327:梦之主罗瑞恩
+W:30:40
+G:V:r
+F:UNIQUE | MALE
+
+
+N:328:医者埃丝缇
+W:30:40
+G:V:s
+F:UNIQUE | FEMALE
+
+
+N:329:悲伤女士妮恩娜
+W:30:40
+G:V:v1
+F:UNIQUE | FEMALE
+
+
+N:330:勇者图卡斯
+W:30:10
+G:V:o
+F:UNIQUE | MALE
+
+
+N:331:舞者妮莎
+W:30:40
+G:V:B
+F:UNIQUE | FEMALE
+
+
+N:332:森林之主欧罗米
+W:30:40
+G:V:v1
+F:UNIQUE | MALE
+
+
+N:333:永葆青春者瓦娜
+W:30:40
+G:V:W
+F:UNIQUE | FEMALE
+
+
+###############################################################################
+# Further ideas...
+###############################################################################
+
+# A    white         Ilmare, Handmaid of Varda
+# A    yellow        Eonwe, Herald of Manwe
+# A    blue          Osse, Lord of Storms
+# A    light blue    Uinen, Lady of the Seas
+# A    dark grey     Melian, Lady of Nightingales
+# A    green         Iarwain Ben-adar, Oldest and Fatherless
+# A    orange        Arien, Keeper of the Heart of Fire
+# A    light grey    Tilion, Keeper of the Wayward
+# A    grey          Olorin, the Wise Dreamer
+# A    ***           Salmar, Horn-Maker
+
+
+N:401:阿尔达的合法之主米尔寇
+W:40:0
+G:V:w
+F:UNIQUE | MALE
+D:他身穿闪光的白色衣服, 成为这个堕落世界中希望和力量的灯塔。
+

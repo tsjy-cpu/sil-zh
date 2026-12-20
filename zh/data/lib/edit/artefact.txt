@@ -1,0 +1,1878 @@
+# File: artefact.txt
+#
+# -----------------------------------------------------------------------------
+# vim: ft=conf
+#
+# The line above must be within the first 1-5 lines of this file. It is a
+# modeline for vim/neovim to parse this file as a "config" file, which
+# visually highlights `# ...` lines as comments, making this file easier to
+# parse and edit for a human.
+# -----------------------------------------------------------------------------
+#
+# This file is used to create the `lib/data/artefact.raw` file, which
+# is used to initialize the 'artefact' information for Sil.
+#
+# Do not modify this file unless you know exactly what you are doing,
+# unless you wish to risk possible system crashes and broken savefiles.
+#
+#
+# === Understanding artefact.txt ===
+#
+# N: serial number : item name
+# G: char : attr
+# I: tval : sval : pval
+# B: skilltype / abilitynum : ...
+# W: depth : rarity : weight : cost
+# P: attack bonus : damage dice : evasion bonus : protection dice
+# F: flag | flag | etc
+# D: text
+#
+# 'N' indicates the beginning of an entry. The serial number must
+#     increase for each new item.
+#
+# 'G' is for graphics overrides, if any. The char is the symbol and the attr
+#     the colour. Extended colors use a numeric suffix (e.g., b1).
+#     (See object.txt)
+#
+# 'I' is for basic information. The tval is for the type of item, the
+#     sval identifies the subtype and the pval indicates the amount of
+#     effect the item has, if applicable.
+#     (See object.txt)
+#
+# 'B' is for granted abilities, represented as pairs of skill numbers and
+#     ability numbers. Multiple abilities are separated by colons (e.g.,
+#     B:6/3:6/6).
+#     (See ability.txt)
+#
+# 'W' is for extra information. Depth is the depth the object is
+#     normally found at, rarity determines how common the object is,
+#     weight is in tenth-pounds and cost is the item's value.
+#
+# 'P' is for power information. The item's bonuses to attack and
+#     evasion, as well as its damage and protection dice. Bonuses can
+#     have a + prefix (e.g., +2, +11). Some items (crowns) have a 5th
+#     value (always 0). Note that for non-weapons, adding damage dice
+#     will not help with melee, only with the thrown damage.
+#
+# 'F' is for flags. As many F: lines may be used as are needed to specify all
+#     the flags. Flags are separated by the '|' symbol.
+#
+# 'D' is a textual description of the artefact.
+#
+#
+# === Important Notes ===
+#
+# (1) The artefact indexes are defined in `defines.h` and must not be changed.
+#
+# (2) Any changes or additions to the file will have influence on randarts
+#     and may break savefile compatibility for old savegames with randarts.  If
+#     using random artefacts, finish your existing game before making any
+#     changes to the artefact.txt file at all.
+#
+# (3) Removing any artefact, or changing its 'base' type (as defined by
+#     the tval and sval entries in the 'I:' line), will break savefile
+#     compatibility for ALL savefiles.
+#
+# (4) Adding a new artefact, or changing the powers of existing ones, will
+#     NOT affect savefile compatibility for games with the standard artefact set:
+#     it is perfectly safe to do this. (If your new artefact is a new kind of
+#     object, or a new one at the end of the file, you must also amend object.txt
+#     or limits.txt.)
+#
+#
+# === Ideas for Artefacts ===
+#
+# Regarding the dating and cut-offs for the items, Beren and Luthien stole a
+# Silmaril in FA 465, so I'd like to keep roughly to this date.
+#
+# Elves
+# * Feanor           (crown - smithing, fire, will, aggravate)
+#   * Maedhros       (hauberk - combat bonuses, res fire, res poison)
+#                    (crown - will, Majesty, res fear, danger)
+#   * Maglor         (cloak - song, restore voice)
+#   * Celegorm       (bow - will, slay wolf/spider)
+#   * Caranthir      (leather - stealth, dark, rage)
+#   * Curufin        (helm - perception, stealth, will, res confusion)
+#     * Celebrimbor  (gloves - expertise, free action)
+#   * Amrod          (short sword - perception, stealth)
+#   * Amras
+# * Fingolfin        ('ringil' - rcold, light) (shield - con, rfear)
+#   * Fingon         (corslet - resist fear, con)
+#     * Gil-galad    ('aeglos' - cold)
+#   * Turgon         ('glamdring' - will, slay orc/troll/rauko/dragon)
+#     * Idril        (robe - speed)
+#       * Earendil   (elessar - con, regenerate, heal) (bow - dex, slay dragon)
+#   * Aredhel        (robe - sustain grace, free action, res dark)
+#     * Maeglin      (galvorn armour - hunger, channelling, res poison)
+# - Finarfin
+#   * Finrod         (boots - good evasion, free action)
+#   * Angrod         (helm - res cold, res fear, regen)
+#     * Orodreth     (greaves - dex, res fire)
+#   * Aegnor         (armour - concentration)
+#   * Galadriel
+# * Thingol          (cloak - grey, rfire, rcold, free act) (Aranruth - will, rfear, danger)
+#   * Luthien        (shadow cloak - res dark, sust gra, stealth)
+# * also...
+#   * Daeron         (? - song, hunger)
+#   - Celeborn
+#   * Beleg          (Dailir - bonuses) (Belthronding - dex, stealth, shot)
+#   * Eol            ('Ang' - sharpness, danger) ('Ang' - sharpness, hunger)
+#   * Ecthelion
+#   * Tinfang Gelion (? - song)
+#
+# Men
+# * Beor             (studded leather - resist poison, resist dark)
+#   * Andreth        (robe - song, sust gra)
+#   * Beren          (dagmor - grace, res fear, res dark)
+#   * Barahir        (Ring - free action, res poison)
+#   * Bregolas       (Gauntlets - power, res cold)
+#   * Tuor           (Dramborleg - slay orc/troll/rauko)
+# - Marach
+#   * Hador          (shield - res cold, res lightning)
+#   * Hurin          (battle axe - con, will, resist fear, slay troll, rage)
+#     * Turin        (dragon helm - str, will, rfear, rstun) (Anglachel - sharp, danger)
+#   - Gloredhel
+# * Halmir           (staff - sustain str/con, res poison)
+# * Haldad           (leather armour - str, free act, res fear)
+#
+# Dwarves
+# * Azaghal          (dagger - slay dragon, res fear, res fire)
+# * Durin            (mail corslet - res fire, res cold, regenerate)
+# * Telchar          (hammer - smithing, sust str, res fire)
+#
+# Powers
+# * Melian
+#
+# Places
+# * Sirion
+# * Taur-nu-fuin
+# * Belegost
+# * Nogrod           (great axe - slay orc/troll/rauko, res fire)
+# * Amon Rudh
+# - Taur-im-Duinath
+# * Nargothrond
+# - Mithrim
+# * Brethil
+# - Ossiriand
+# - Gorgoroth
+# - Khazad-Dum
+#
+#
+# The following is from First Age Angband and could be incorporated:
+#
+# The Iron Helm of Vinyamar (Set Item)
+#
+#D:The helm left by Turgon in Vinyamar for the messenger of Ulmo.  Crowned by
+#D: three swan's feathers, it greatens the heart and clarifies the purpose of
+#D: the one who wears it.
+#
+# Also, a Shadow Cloak of Ulmo could be added to complete the Vinyamar set
+
+
+# Version stamp (required)
+
+V:1.5.1
+
+###############################################################################
+# 'Special' artefacts
+#
+# They can be:
+#   - Rings
+#   - Amulets
+#   - Light Sources
+#   - Crowns
+# Only artefacts 1 to 19 may be of these types.
+# Artefacts from index number 20 onwards must be Armour or Weapons.
+###############################################################################
+
+## The Ring of Barahir
+## 1st age
+## (ability 7/3 is Song of Staunching)
+
+N:1:·巴拉希尔
+I:45:32:0
+W:10:20:1:5000
+P:0:0d0:0:1d1
+F:FREE_ACT | RES_POIS | MEDIC
+F:INSTA_ART
+B:7/3
+D:一颗环形成双生蛇,在花冠下有翡翠相遇的眼睛,由诺尔多林亲王芬罗德·费拉贡德(F
+D:inrod Felagund)赠予博尔家族的巴拉希尔,象征忠诚和忠诚.
+
+
+## The Ring of Melian
+## 1st age namesake
+## (ability 5/1 is Channeling)
+
+N:2:·美丽安
+I:45:30:7
+W:14:30:1:50000
+P:0:0d0:0:0d0
+F:PERCEPTION
+F:INSTA_ART
+B:5/1
+D:曾经恩赐过美利安的手,多里亚斯女王和世界强国之一的戒指,她以她的洞察力而闻名
+D:。
+
+
+## The Amulet of Tinfang Gelion
+## 1st age namesake
+## (ability 7/12 is Woven Themes)
+
+N:3:·廷方·格利安
+I:40:10:2
+W:12:20:1:5000
+P:0:0d0:0:0d0
+F:SONG
+F:INSTA_ART
+B:7/12
+D:一条细腻的项链 有着复杂的设计 缠绕你的脖子 让你充满了英雄的记忆
+
+
+## The Pearl 'Nimphelos' (amulet slot)
+## 1st age
+
+N:4:'宁斐洛丝'
+I:40:13:2
+W:12:20:1:5000
+P:0:0d0:0:0d0
+F:GRA | SUST_GRA
+F:INSTA_ART
+D:最大的珍珠来自巴拉尔湾,它的羊毛像海泡沫上的星光,是多里亚斯国王廷戈勒·格雷
+D:克洛克送给贝列戈斯特矮人酋长的.
+
+
+## The Jewel 'Elessar' (amulet slot)
+## 1st age
+## (ability 5/2 is Strength in Adversity)
+
+N:5:'埃莱萨'
+I:40:16:1
+W:14:20:1:7000
+P:0:0d0:0:0d0
+F:CON | REGEN
+F:INSTA_ART
+B:5/2
+D:以内尔在隐蔽的城市中制造的一颗美丽的绿色宝石,里面被太阳的光所困住,任何穿过
+D:它的人都能看见枯萎的老朽,仿佛他们年轻又美丽一样。
+
+
+## The Necklace of the Dwarves (amulet slot)
+## 1st age
+
+N:6:·矮人
+I:40:12:1
+W:16:30:1:10000
+P:0:0d0:0:0d0
+F:CON | GRA
+F:INSTA_ART
+D:纳格勒米尔(Nauglamir)是一具金币,上面有许多瓦利诺的光辉宝石,是Ered
+D:Luin的矮人为芬罗德·费拉贡德(Finrod Felagund)所制作的。
+
+## The Ring of Mairon
+## (ability 3/5 is Vanish)
+
+N:7:·迈隆
+I:45:31:3
+W:12:18:1:10000
+P:0:0d0:0:0d0
+F:STEALTH | SONG | DARKNESS | TRAITOR | SEE_INVIS
+F:INSTA_ART
+B:3/5
+D:这枚戒指是迈龙在梅尔科的学费下制造的,而迈龙却假装仍然忠于瓦拉尔,阴影扭曲并
+D:织布了它的表面,这已经是致命的寒冷了.
+
+
+## The Crown of Daeron
+## 1st age
+
+N:8:·戴隆
+G:]:g
+I:33:11:4
+W:14:30:5:600000
+P:0:0d0:0:1d0
+F:SONG | INSTA_ART
+D:黑暗之神戴着魔冠 演奏着令人困惑的魔法师的艺术音乐
+
+
+## The Crown of Feanor
+## (ability 6/3 is Enchantment)
+## (ability 6/6 is Masterpiece)
+
+N:9:·费艾诺
+I:33:11:3
+W:20:20:35:300000
+P:0:0d0:0:1d1
+F:WILL | RES_FIRE | SEE_INVIS | LIGHT
+F:AGGRAVATE | INSTA_ART
+B:6/3:6/6
+D:法老的宝冠,是诺尔多的宝冠,它用许多闪亮的宝珠创造,那些宝珠的光芒,是对黑暗中
+D:诞生者的考验。虽然他的缺陷是深厚的,但宝冠却提醒他,“你们要记录那些歌声,而
+D:他们要享受优美的报酬,因为那不是别的代价。
+
+
+## The Crown of Maedhros
+## (ability 5/9 is Majesty)
+
+N:10:·迈兹罗斯
+I:33:11:3
+W:8:20:30:30000
+P:0:0d0:0:1d1
+F:WILL | RES_FEAR
+F:DANGER | INSTA_ART
+B:5/9
+D:诺尔多尔的高级国王梅德罗斯的王冠,莫尔戈斯在与他一起参加议和时被他俘虏,并被
+D:他右手吊死,从坦戈罗德里姆处吊死三十年.
+
+
+###############################################################################
+# 'Normal' artefacts
+#
+# They can be Armour or Weapons.
+# They use indices 20 - 139.
+###############################################################################
+
+###############################################################################
+# Soft Armor
+###############################################################################
+
+## The Robe of Andreth
+## 1st age
+
+N:20:·安德蕾丝
+I:36:2:2
+W:4:10:30:25000
+P:0:0d0:2:1d0
+F:SONG | SUST_GRA
+D:这身长袍曾由比欧家的智者女安德列斯穿戴,是深厚的绿色,图案为金色的丝线.
+
+
+## The Robe of Aredhel
+## 1st age
+
+N:21:·阿瑞蒂尔
+G:(:w
+I:36:2:0
+W:6:10:30:25000
+P:0:0d0:3:1d0
+F:FREE_ACT | SUST_GRA
+D:诺尔多的白衣女神曾穿这件长袍,剪了最好的白布,用银线套住。
+
+
+## The Robe of Idril Celebrindal
+## 1st age namesake
+
+N:22:·伊缀尔·凯勒布琳达尔
+I:36:2:0
+W:18:30:30:25000
+P:0:0d0:0:1d0
+F:SPEED
+D:一件图尔贡独生子的长袍,一件光芒照耀着贡多林的长袍。柔软的布衣,能激励你,能
+D:让你满怀对曼威飞鹰的思念。
+
+
+## The Leather Armour of Gorlim
+## 1st age namesake
+## (ability 3/3 is Exchange Places)
+
+N:24:·戈林
+I:36:4:0
+W:3:15:70:45000
+P:0:0d0:0:1d5
+F:FEAR
+B:3/3
+D:这件装甲与背叛的记忆一样黑色,它被叫作"不劳而获"的戈尔利姆所穿,他背叛了巴拉
+D:希尔,让戈尔瑟尔对亡妻的诺言是谎言.
+
+
+## The Leather Armour of Haldad
+## 1st age namesake
+
+N:25:·哈尔达德
+I:36:4:1
+W:6:10:40:45000
+P:0:0d0:-1:1d4
+F:STR | RES_FEAR | FREE_ACT
+D:哈尔达德的父王哈尔达德穿的皮甲 进入了他最后一场战斗 他摔倒在围攻兽人。
+
+
+## The Leather Armour, 'Catskin'
+## (ability 2/6 is Flanking)
+## (ability 4/2 is Keen Senses)
+
+N:26:'猫皮'
+I:36:4:0
+W:10:12:50:45000
+P:0:0d0:0:1d4
+B:2/6:4/2
+D:这皮革看起来很奇特,但当你穿的时候,它很合身。你觉得有打猎的欲望。
+
+
+## The Studded Leather Armour of Beor
+## 1st age namesake
+## (ability 5/4 is Inner Light)
+
+N:28:·贝奥
+I:36:7:0
+W:8:20:120:35000
+P:0:0d0:-1:1d6
+F:RES_POIS | SUST_GRA
+B:5/4
+D:一件用得上好的旧盔甲,乍一看,它没有什么了不起的,但人们意识到它得到了爱心和
+D:专家的关心,它使心在黑暗的世界中欣喜若狂。
+
+
+## The Studded Leather of Aegnor
+## 1st age namesake
+## (ability 4/3 is Concentration)
+
+N:29:·安格诺
+I:36:7:1
+W:4:10:100:35000
+P:1:0d0:-2:1d6
+F:WILL
+B:4/3
+D:给爱凡人的诺尔多林王子艾格诺做工,这让他更坚定,更坚定。
+
+
+## The Galvorn Armour of Maeglin
+## 1st age
+## (automatic drop -- don't move)
+
+N:32:·迈格林
+I:36:11:1
+W:15:1:70:45000
+P:0:0d0:1:1d8
+F:DEX | RES_POIS
+F:HUNGER
+F:INSTA_ART
+D:超乎蛇形的 闪亮的黑色装甲 是几年前由大师匠欧尔制造的 并赠送给他的儿子马格
+D:林
+
+
+###############################################################################
+# Hard Armor
+###############################################################################
+
+## The Mail Corslet of Fingon
+## 1st age namesake
+
+N:34:·芬巩
+I:37:4:1
+W:8:25:260:105000
+P:0:0d0:-3:2d4
+F:RES_FEAR | CON | GRA
+D:芬哥尔芬长子芬贡佩戴的明亮的邮服.
+
+
+## The Mail Corslet of Durin
+## 1st age namesake
+
+N:35:·都林
+I:37:4:0
+W:13:30:280:105000
+P:-1:0d0:-3:3d3
+F:RES_FIRE | RES_COLD | REGEN
+D:杜林是哈扎德-邓姆的长胡子之父,他的财富几乎没有相等,这是他精致的邮服之一,是
+D:用来保护国王的盔甲。
+
+
+## The Hauberk of Maedhros
+## 1st age namesake
+
+N:36:·迈兹罗斯
+I:37:6:0
+W:13:12:330:105000
+P:-2:0d0:-3:2d6
+F:RES_FIRE | RES_POIS
+D:费诺尔的长子梅德赫罗斯曾经穿过一套邮服,当他被莫尔哥斯的仆人带到安格班德,并
+D:用右手吊在坦戈罗德里姆身上时,他的盔甲被剥去,存放在莫尔哥斯的铁库里.
+
+
+## The Hauberk of Amon Rudh
+## 1st age namesake
+
+N:37:·阿蒙鲁德
+I:37:6:3
+W:13:10:300:25000
+P:-1:0d0:-3:2d6
+F:STAND_FAST | WILL
+D:住在山上阿蒙鲁德周围的人很艰难,他们穿的盔甲也很艰难.
+
+
+## The Mail Corslet of Gundor
+## 1st age
+## (ability 2/3 is Crowd Fighting)
+
+N:39:·贡多
+I:37:4:1
+W:5:30:350:25000
+P:-1:0d0:-1:2d4
+F:STR
+B:2/3
+D:哈多尔之子贡多尔的邮件,它给穿戴者在众多敌人中行走的力量.
+
+
+## The Hauberk of Nevrast
+## 1st age (Vinyamar set)
+
+N:40:·奈芙拉斯特
+I:37:6:0
+W:11:18:500:25000
+P:-2:0d0:-4:2d8
+F:SUST_GRA | SUST_STR
+D:当图尔贡离开涅夫拉斯特的维尼亚马尔时,他离开了这件装甲,而奇异的命运却将它引
+D:向了这些大厅的遥远之处。 它的制作用双层邮件,这让许多人感到太重,但又让许多
+D:打击口可能通过更小的西装而消失。
+
+
+## The Mithril Corslet 'Starlight'
+## (ability 7/0 is Song of Elbereth)
+
+N:41:'星光'
+I:37:20:1
+W:16:10:120:50000
+P:0:0d0:-1:2d4
+F:RES_FEAR | RES_BLIND
+F:PERCEPTION | SONG
+B:7/0
+D:这件精致的外套是由微小的密歇根环组成的 几乎太小,看不到, 闪烁的火炬闪烁着,
+D:就像夜空中的瓦达闪烁的星星一样。
+
+
+###############################################################################
+# Shields
+###############################################################################
+
+## The Round Shield of the Bloody Hand
+
+N:42:·血手
+I:34:3:1
+W:6:8:60:25000
+P:0:0d0:1:1d4
+F:STR | DAMAGE_SIDES | TRAITOR
+D:黑色盾牌,有扇贝边缘,上面有白色手滴血的徽章.
+
+
+## The Round shield of Glorfindel
+## 1st age namesake
+## (ability 0/4 is Charge)
+
+N:43:·格罗芬德尔
+I:34:3:0
+W:8:20:60:25000
+P:0:0d0:1:1d4
+B:0/4
+D:戈多林的英雄格洛芬德尔的盾牌,他曾经站在战线上,带领精灵迅速报复他们的敌人.
+
+
+## The Round Shield 'Thandrach'
+## Sindarin "shield-curse"
+## (ability 5/0 is Curse Breaking)
+
+N:44:'桑德拉克'
+I:34:3:2
+W:3:20:40:15000
+P:1:0d0:0:1d3
+F:WILL
+B:5/0
+D:一块小铁盾,上面有许多密集的圆柱,从外缘进入中央,盾牌的中间处有一个尖顶,上面
+D:有一个邪恶的点。
+
+
+## The Kite Shield of Hador
+## 1st age namesake
+
+N:45:·哈多
+G:):r
+I:34:5:0
+W:8:12:90:25000
+P:-1:0d0:0:1d6
+F:RES_FIRE | RES_COLD
+D:著名的盾牌是哈多尔"金头",马拉奇族的伟大领袖,多尔-洛明的领主.
+
+
+## The Kite Shield of Fingolfin
+## 1st age
+
+N:46:·芬国昐
+G:):b1
+I:34:5:1
+W:13:15:70:25000
+P:-2:0d0:0:1d8
+F:CON | SUST_CON | RES_FEAR
+D:闪亮的蓝色盾牌,以晶体为套座,由诺尔多号的高空的芬戈尔芬承担.
+
+
+## The Mithril Shield of Valinor
+## 1st age namesake
+
+N:47:·维林诺
+G:):w
+I:34:10:1
+W:18:12:30:25000
+P:0:0d0:1:1d6
+F:LIGHT | GRA
+D:闪耀如满月 盾牌上装着福王国的装置 它令你的心欢欣鼓舞
+
+
+## The Kite Shield of the Swan
+## 1st age (Vinyamar set)
+
+N:48:·天鹅
+G:):b
+I:34:5:4
+W:10:15:70:25000
+P:-2:0d0:0:1d7
+F:WILL | SUST_CON | SUST_DEX
+D:长长的精灵设计护盾,用金属板铺设的木头,在蓝色的田间上搭载着天鹅翼的设计。
+D:它在图尔贡的废弃的文尼亚马尔大厅等待多年后,将同样的耐力力传递给它的手持者
+D:。
+
+
+###############################################################################
+# Edged Weapons
+###############################################################################
+
+## The Dagger of Nargil
+## 1st age
+
+N:52:·纳吉尔
+I:23:4:0
+W:7:20:5:50000
+P:5:1d5:0:0d0
+F:SHARPNESS
+F:THROWING
+D:北边的刀子,在诺格罗德的铁匠店里
+
+
+## The Dagger 'Thorn'
+
+N:53:'荆棘'
+I:23:4:2
+W:0:20:5:5000
+P:0:1d6:0:0d0
+F:THROWING
+F:BRAND_POIS | STEALTH | VAMPIRIC | HUNGER
+D:弯曲的木头将尖锐和磨光的石片打成一团。血迹没有留在刀片上;似乎铁柄会把它喝
+D:光。
+
+
+## The Dagger 'Angrist'
+## 1st age
+
+N:54:'安格瑞斯特'
+I:23:4:0
+W:14:4:5:100000
+P:0:1d5:0:0d0
+F:SHARPNESS2
+F:THROWING
+D:由特尔查尔铸造的陨铁,最伟大的德瓦文铁匠,这把匕首切片通过金属,就像肉一样容
+D:易,挣得它的名字:"Iron Cleaver".
+
+
+## The Curved Sword 'Nakh'
+## - added since there were no artefact curved blades
+
+N:55:'纳赫'
+I:23:7:2
+W:4:10:60:30000
+P:-1:2d5:1:0d0
+F:STR | NEG_GRA | SLAY_MAN_OR_ELF | AGGRAVATE
+D:一只可怕的黑刃在兽人中名声大噪,它的残酷边缘是在诺尔多号来到贝勒利安德之后
+D:的漫长的奥罗德鲁斯铸造的。
+
+## The Curved Sword 'Agarlhang'
+## - Sindarin "blood-cutlass"
+
+N:56:'阿加斯兰'
+I:23:7:-2
+W:8:10:60:30000
+P:-1:2d5:1:0d0
+F:VAMPIRIC | LIGHT_CURSE | WILL | PERCEPTION | NEG_CON | HUNGER
+D:血红的刀片, 闪烁的触摸。 磨擦它的光芒 使挥发者的感官变得沉闷, 并引起奇怪的
+D:饥饿。
+
+## The Shortsword of Amrod
+## 1st age namesake
+
+N:58:·安罗德
+I:23:10:2
+W:8:10:15:15000
+P:1:1d7:1:0d0
+F:STEALTH | PERCEPTION | FREE_ACT
+D:猎刃是费诺尔之子阿姆罗德的,当他从猎刃中抽出时,挥手者的动作会降低到低声,他
+D:的感官会变尖锐。
+
+
+## The Shortsword 'Dagmor'
+## 1st age
+
+N:59:'达格莫尔'
+I:23:10:1
+W:12:10:20:15000
+P:2:1d8:1:0d0
+F:RES_FEAR | GRA | LIGHT
+D:黑暗屠夫; 由巴拉希尔之子贝伦(Beren)承担的短刀.
+
+
+## The Shortsword of Galadriel
+## 1st age namesake
+## (ability 2/8 is Riposte)
+
+N:60:·凯兰崔尔
+I:23:10:0
+W:9:30:20:30000
+P:0:1d8:3:0d0
+F:SUST_GRA
+B:2/8
+D:这把剑被诺尔多尔的公主加拉德里尔夺去,以保卫她的亲属泰莱里号,当时费奥诺里安
+D:人为了他们的远方阿尔夸隆德的船而向它们开火.
+
+
+## The Longsword 'Orcrist'
+## 1st age
+
+N:64:'兽咬剑'
+I:23:17:2
+W:10:20:30:40000
+P:2:2d5:2:0d0
+F:SLAY_ORC | SLAY_TROLL | PERCEPTION
+D:闪光的刀片,格拉姆德林的伴侣, 被半兽人称为"比特", 他们来得太清楚它的力量。
+
+
+## The Longsword 'Glamdring'
+## 1st age
+
+N:65:'格拉姆德凛'
+I:23:17:2
+W:14:20:30:40000
+P:2:2d5:2:0d0
+F:SLAY_ORC | SLAY_TROLL | SLAY_DRAGON | SLAY_RAUKO | WILL
+D:这把明亮的刀刃是由贡多林的埃内迪尔铸造,由隐藏城主图尔贡承载,它的边缘是莫尔
+D:戈斯的许多仆人所佩戴的布丁.
+
+
+## The Longsword 'Narsil'
+## 1st age
+
+N:66:'纳西尔'
+I:23:17:0
+W:12:20:25:80000
+P:0:2d6:2:0d0
+F:LIGHT
+F:RES_FIRE | RES_COLD
+D:日月之剑,是由诺格罗德的巨型矮人匠泰尔查尔铸造的,在未来事件中将发挥巨大作用
+D:.
+
+
+## The Longsword 'Aranruth'
+## 1st age
+
+N:67:'阿兰鲁斯'
+I:23:17:3
+W:20:20:40:50000
+P:3:2d7:1:0d0
+F:WILL | RES_FEAR
+F:DANGER
+D:温哥尔的剑,被命名为"国王之王",你满怀信心,你却把剑的宝石盖在了头上。
+
+
+## The Bastard Sword 'Anguirel'
+## 1st age
+
+N:71:'安圭瑞尔'
+G:|:D
+I:23:21:0
+W:15:15:50:100000
+P:1:3d4:1:0d0
+F:SHARPNESS | TRAITOR
+D:由恒星金属制成的 由Eol铸造的苦刀
+
+
+## The Bastard Sword 'Luinmegil'
+## Sindarin: blue sword
+
+N:72:'卢恩梅吉尔'
+G:|:b
+I:23:21:0
+W:11:30:40:10000
+P:-2:3d4:1:0d0
+F:ACCURATE | RES_COLD | FREE_ACT
+D:维尼亚马尔的辛达林人制造的剑,其钢片是像覆海一样的紫色蓝,其叶片为圆顶白.
+
+
+## The Greatsword 'Glend'
+## 1st age
+## (automatic drop -- don't move)
+
+N:74:'格伦德'
+I:23:25:1
+W:12:1:120:100000
+P:-1:3d6:1:0d0
+F:STR | SUST_STR
+F:INSTA_ART
+D:长死刃南,巨 .
+
+
+## The Greatsword of Saithnar
+## 1st age
+
+N:75:·赛斯纳
+I:23:25:0
+W:17:15:70:100000
+P:0:3d5:1:0d0
+F:SHARPNESS | SLAY_UNDEAD | HAUNTED | SEE_INVIS
+D:闪亮的伟大剑 镶嵌着银子
+
+
+## The Greatsword 'Calris'
+## from Iron Crown Enterprises (originally)
+## and one of the most interesting artefacts in (the game) Angband
+
+N:76:'卡尔瑞斯'
+G:|:r
+I:23:25:1
+W:15:15:110:100000
+P:-5:3d7:1:0d0
+F:CON | BRAND_FIRE | LIGHT
+F:VUL_COLD | LIGHT_CURSE
+D:残酷而沉重的刀刃,花圈在不朽的火焰中,最初是为伟大的瓦拉鲁科,哥特莫格铸造的,
+D:用来打破摩戈斯的宿主们的任何分歧.
+
+
+## The Mithril Longsword 'Celeg Aithorn'
+## 1st age
+
+N:80:'凯勒格·艾索恩'
+I:23:28:0
+W:20:20:20:50000
+P:1:2d5:1:0d0
+F:BRAND_ELEC | SHARPNESS
+D:狂风的镰刀 闪电的飞跃 连Celeg Aithorn都会飞走
+
+
+## The Mithril Longsword 'Ringil'
+## 1st age
+
+N:81:'凛吉尔'
+I:23:28:1
+W:20:7:20:300000
+P:3:2d5:3:0d0
+F:BRAND_COLD | LIGHT
+D:诺尔多尔之王芬哥尔芬的武器;它像一柱冰一样闪耀,被光点亮,无法消除。 莫戈斯来
+D:时却不愿见到它老朽;他的瘸脚会提醒他,如果他再次面对它,它的力量会大增。
+
+
+## The Mithril Greatsword 'Ungoliant's Lament'
+## - added because we lacked any artefact mithril greatswords
+
+N:83:"不哥利安的悲哀"
+I:23:30:0
+W:12:20:40:30000
+P:-2:3d7:2:0d0
+F:SLAY_SPIDER | LIGHT | FREE_ACT | RES_POIS
+D:长而暗的发光刀,手柄用红色皮革包裹,许多Ered Gorgoroth的蜘蛛在诺尔多号抵达贝
+D:勒利安德后几天被它杀死.
+
+
+###############################################################################
+# Polearms
+###############################################################################
+
+##
+## The Spear 'Dugrakh'
+##
+
+N:85:'杜格拉克'
+I:22:1:-1
+W:6:15:25:50000
+P:1:1d11:0:0d0
+F:SLAY_RAUKO | SLAY_MAN_OR_ELF | SEE_INVIS | FREE_ACT
+F:GRA | AGGRAVATE | THROWING
+D:由索伦在达戈布拉戈拉赫号后制造的 用来杀死摩戈斯的敌人的武器 无论是人类还是
+D:精灵还是马亚尔
+
+
+## The Spear of Boldog
+## 1st age
+## (automatic drop -- don't move)
+
+N:86:·鲍尔多格
+G:/:s
+I:22:1:0
+W:8:1:50:30000
+P:0:1d12:0:0d0
+F:RES_FEAR | SLAY_WOLF
+F:THROWING
+F:INSTA_ART
+D:布尔多格的铁矛,兽人的凶猛的船长.
+
+
+## The Spear 'Aeglos'
+## 1st or 2nd age (not mentioned before 2nd age)
+
+N:87:'埃格洛斯'
+I:22:1:0
+W:14:15:30:140000
+P:1:1d9:0:0d0
+F:BRAND_COLD
+F:THROWING
+D:吉加拉德的威力威猛的长矛,在精灵的歌曲中被称为"雪点".
+
+
+## The Great Spear of Ogbar
+## 1st age
+
+N:89:·奥格巴
+I:22:2:0
+W:12:20:50:60000
+P:2:1d14:2:0d0
+F:SHARPNESS | SLAY_SPIDER
+D:长矛,尖尖如钢刺.
+
+
+## The Great Spear of Melkor
+## 1st age
+
+N:90:·米尔寇
+G:/:D
+I:22:2:-1
+W:15:20:80:100000
+P:1:1d15:1:0d0
+F:GRA | BRAND_POIS
+F:FREE_ACT | VUL_POIS | LIGHT_CURSE 
+D:黑矛,曾被黑暗之神用它来威利诺尔时所制服,它内含的毒咬刺穿了两棵树,伤势无法
+D:愈合。
+
+
+## The Hand Axe 'Binahkram'
+## Khuzdul - 'without name'. Haladin misunderstanding.
+
+N:92:'比纳克拉姆'
+I:22:11:1
+W:6:20:10:1000
+P:0:4d3:0:0d0
+F:CON | SLAY_ORC | SLAY_SPIDER
+D:一把锋利而精致的斧头,有坚固的光泽,由蓝山矮人赠予勃莱蒂尔人之主哈尔丹.
+
+
+## The Battle Axe 'Dramborleg'
+## 1st age
+
+N:93:'德兰博尔莱格'
+I:22:12:0
+W:12:15:50:21000
+P:-2:3d6:0:0d0
+F:SLAY_RAUKO | SLAY_ORC | SLAY_TROLL
+D:根多林的铸造物中铸造了一把重斧,它的名字叫“Thudder-sharp”,因为它用俱乐部
+D:的力量打击,但像剑一样切削。
+
+
+## The Battle Axe of Mothers' Woe
+## 1st age
+
+N:94:·母亲之悲
+I:22:12:1
+W:15:12:60:90000
+P:-3:3d5:0:0d0
+F:STR | CON | HAUNTED | VAMPIRIC
+D:一把黑斧,由莫戈斯·鲍格利尔亲自铸造,是它所断绝的生命,是血色的,是手部的污秽
+D:。
+
+
+## The Great Axe of Dolmed
+## 1st age namesake
+
+N:95:·多尔梅德
+I:22:13:1
+W:18:15:110:150000
+P:-4:4d5:0:0d0
+F:SLAY_RAUKO
+F:STR | RES_FIRE
+D:这座巨大的斧头在远古时代就被Gamil Zirak所造,多年来一直是矮人城市诺格罗德的
+D:传承之地。 它赋予了它拥有操控它的力量,并赋予它对抗摩戈斯一些最卑鄙仆人的力
+D:量。
+
+
+## The Great Axe 'Mazarbulbark'
+## Khuzdul 'that-which-is-written axe'
+## (ability 5/8 is Vengeance)
+
+N:96:'马扎尔布尔巴克'
+I:22:13:3
+W:14:20:90:10000
+P:-3:4d4:0:0d0
+F:WILL | SLAY_TROLL
+B:5/8
+D:斧头上刻着许多细小的德华文的字条,记录着贝莱戈斯特英勇的阵亡战士的名字。
+
+
+## The Glaive of Gaurin
+## 1st age
+
+N:99:·高林
+I:22:4:3
+W:12:30:80:50000
+P:-1:2d9:1:0d0
+F:TUNNEL | SHARPNESS
+D:高林的光辉 闪烁着罗德里姆大厅的石头
+
+
+## The Glaive of the Sirion
+## 1st age namesake
+## (ability 3/4 is Opportunist)
+## (ability 0/9 is Zone of Control)
+
+N:100:·西瑞安
+I:22:4:3
+W:10:20:70:50000
+P:0:2d10:1:0d0
+B:0/9:3/4
+D:和它命名的河水一样,这把精细的刀片在运动中,在战斗中,它似乎流入每一个开口,无
+D:论多么短暂.
+
+
+## The Glaive 'Celebrist'
+## original to Sil
+
+N:101:'凯勒布瑞斯特'
+I:22:4:1
+W:8:12:50:22000
+P:0:2d10:2:0d0
+F:DEX | FREE_ACT | NEG_CON
+D:长长的黑木井上 有一副美丽的刀片 它在你手中充满活力 它的指向它需要的地方
+
+
+###############################################################################
+# Blunt Weapons
+###############################################################################
+
+## The Quarterstaff of Halmir
+## 1st age namesake
+## (ability 7/2 is Song of Freedom)
+
+N:104:·哈尔米尔
+I:21:3:3
+W:2:10:40:250000
+P:0:2d4:3:0d0
+F:SUST_STR | SUST_CON | RES_POIS
+B:7/2
+D:曾经拥有这支杖子的哈尔米尔是男人中的一员,他总是坚决反对莫戈斯的势力.
+
+
+## The War Hammer of Telchar
+## 1st age namesake
+## (ability 6/5 is Artifice)
+
+N:107:·塔尔查
+I:21:8:0
+W:11:20:45:250000
+P:0:4d2:0:0d0
+F:SUST_STR | RES_FIRE
+B:6/5
+D:铁锤 诺格罗德的铁匠 硬钢棒 与矮人和兽人挡板对齐
+
+
+## The War Hammer of Aule's Wrath
+
+N:108:·奥力之怒
+I:21:8:1
+W:20:20:70:250000
+P:0:4d2:0:0d0
+F:STR | CON | SLAY_RAUKO | RES_FIRE | DANGER | AGGRAVATE
+D:由威猛的罗格从瓦利诺尔携带的锤子,在沿着达戈尔布拉戈拉赫号的撤退中失利,在两
+D:棵树被毁后几天由奥勒制造,它有一个用红金条条条条的光泽和黑铁头.
+
+
+###############################################################################
+# Digging Tools
+###############################################################################
+
+## The Mattock 'Burkfelek'
+## original to Sil
+
+N:114:'布尔克费莱克'
+I:20:3:3
+W:20:8:110:30000
+P:-4:6d2:0:0d0
+F:TUNNEL
+D:古老的加米勒·齐拉克铸造的 强大的德华文马图克 并被我和战役所迷惑
+
+
+###############################################################################
+# Helms/Crowns
+###############################################################################
+
+## The Helm of Angrod
+
+N:117:·安格罗德
+I:32:5:0
+W:8:12:45:4500
+P:0:0d0:0:1d3
+F:RES_COLD | RES_FEAR | REGEN
+D:菲纳芬之子安格罗德的掌舵 在达戈尔布拉戈拉赫战役中战死
+
+
+## The Helm of Curufin
+## 1st age namesake
+## (ability 4/7 is Listen)
+
+N:118:·库茹芬
+I:32:5:2
+W:15:10:45:45000
+P:0:0d0:-1:1d2
+F:PERCEPTION | STEALTH | RES_CONFU | DANGER
+B:4/7
+D:费诺尔之子库鲁芬戴的舵 其黑暗的阴谋在贝勒连德征服了很多人
+
+
+## The Helm of the Oathbreaker
+## (ability 5/8 is Vengeance)
+
+N:119:·破誓者
+I:32:5:0
+W:8:12:15:45000
+P:0:0d0:0:1d3
+F:TRAITOR | LIGHT_CURSE
+B:5/8
+D:一只舵子 由灰色金属和一些被遗忘的兽人 的枯骨组成 曾经举起刀来对付主人
+
+
+## The Great Helm of Dor-Lomin
+## 1st age
+
+N:120:·多尔露明
+I:32:6:1
+W:20:15:90:300000
+P:0:0d0:-2:1d4
+F:STR | RES_FEAR | RES_STUN | WILL
+D:哈多家族的传说中的龙掌 摩高斯的仆人们所畏惧的对象
+
+
+## The Great Helm of Utumno
+## age of the lamps namesake
+
+N:121:·乌图诺
+G:]:D
+I:32:6:2
+W:20:20:100:10000
+P:0:0d0:-2:1d4
+F:CON
+F:NEG_GRA | VUL_FIRE | LIGHT_CURSE
+D:伟大的黑舵,在莫戈斯第一个据点被遗忘的岁月里所形成。它提供了权力,但把戴它的
+D:人的意志弯曲到自己的黑暗目的上。
+
+
+## The Dwarf Mask of the Dwarrowdelf
+## (ability 5/2 is Strength in Adversity)
+
+N:122:·矮人深窟
+I:32:7:2
+W:16:10:70:6000
+P:0:0d0:-2:1d3
+F:WILL | RES_FIRE
+B:5/2
+D:一只大圆形的舵,有弯角,不管情况如何,你都决心继续战斗。
+
+
+## Mithril Helm of Ecthelion
+## 1st age
+## added for Psi -- our first great smith
+## (ability 7/9 is Song of Staying)
+
+N:123:·埃克塞理安
+G:]:w
+I:32:8:2
+W:16:12:40:25000
+P:1:0d0:-1:1d3
+F:SONG | RES_FIRE | RES_FEAR
+B:7/9
+D:美丽的舵手,以白石雕刻而成,它比任何长矛都尖锐。
+
+
+###############################################################################
+# Cloaks
+###############################################################################
+
+## The Cloak of Maglor
+## 1st age namesake
+## (ability 7/7 is Song of the Trees)
+
+N:131:·玛格洛尔
+G:(:b
+I:35:1:2
+W:13:10:20:35000
+P:0:0d0:1:0d0
+F:SONG
+B:7/7
+D:由马格洛穿的斗篷, 强大的歌手, 和最温柔的费诺的儿子。
+
+
+## The Cloak of Thingol
+## 1st age
+
+N:132:·辛葛
+G:(:s
+I:35:1:1
+W:20:20:15:35000
+P:0:0d0:2:0d0
+F:RES_FIRE | RES_COLD | FREE_ACT
+D:以恶言之,伊鲁·廷戈勒的传说中的灰色斗篷 来到安格班德的囤积地,你无法说出。
+
+
+## The Shadow Cloak of Luthien
+## 1st age
+## (ability 7/10 is Song of Lorien)
+
+N:134:·露西恩
+I:35:6:4
+W:13:10:10:45000
+P:0:0d0:4:0d0
+F:STEALTH | DARKNESS | SUST_GRA
+B:7/10
+D:由柔软的精灵发型编织的阴暗斗篷,由卢蒂安·蒂努维埃尔制作,最美的就是知道死亡
+D:的人.
+
+
+## The Wolf-Hame of Draugluin
+## 1st age
+## (automatic drop -- don't move)
+## (ability 3/0 is Disguise)
+
+N:137:·德劳格卢因
+I:35:20:2
+W:20:1:130:500000
+P:-3:0d0:-3:1d4
+B:3/0
+F:STEALTH
+F:INSTA_ART
+D:狼人大衣,狼人大人,如果你把这事蒙在鼓里,你可能会欺骗敌人的仆人
+
+
+## The Bat-Fell of Thuringwethil
+## 1st age
+## (automatic drop -- don't move)
+## (ability 3/0 is Disguise)
+
+N:138:·图林格威希尔
+I:35:21:2
+W:23:1:50:500000
+P:-1:0d0:+2:0d0
+B:3/0
+F:STEALTH
+F:INSTA_ART
+D:带着它巨大的黑色翅膀, 吸血鬼的残余 让你作为使者穿越到摩戈斯?
+
+
+###############################################################################
+# Bows
+###############################################################################
+
+## The Shortbow of Celegorm
+## (ability 1/3 is Ambush)
+
+N:142:·凯勒巩
+I:19:12:-1
+W:7:10:20:9000
+P:1:1d9:0:0d0
+F:GRA
+B:1/3
+D:塞莱戈尔的弓箭手是大猎人费诺尔的第三子,他在老猎人身上的几天里,与奥罗梅本人
+D:一起猎杀.
+
+
+## The Shortbow 'Death's Sting'
+## Original to Sil
+## (ability 1/6 is Crippling Shot)
+
+N:143:'死亡之刺'
+I:19:12:0
+W:10:15:10:9000
+P:1:1d8:0:0d0
+B:1/6
+D:一种不假想的弓,如果有良好的技术, 但当你瞄准它时, 你会发现你的眼睛 特别吸引
+D:到你的敌人的装甲中的脆弱地方。
+
+
+## The Longbow 'Belthronding'
+## 1st age
+
+N:145:'贝尔斯隆丁'
+G:}:D
+I:19:13:2
+W:14:10:40:35000
+P:1:2d6:0:0d0
+F:PERCEPTION
+D:贝列格·卡塔利翁的大弓 由黑色的叶子制成 并被精灵的头发刺伤 微弱地闪烁着苍
+D:白的金色
+
+
+## The Longbow 'Tawarcun'
+## Sindar "bent-wood"
+## Original to Sil
+
+N:146:'塔瓦昆'
+I:19:13:0
+W:10:10:20:3500
+P:2:2d5:0:0d0
+F:FREE_ACT | ACCURATE
+D:长细的弓,在鼻孔上磨损良好,但触摸上可加厚,在抽图上可轻松.
+
+
+## The Dragon-horn Bow of Avernien
+## 1st age
+## Avernien was where Earendil was equipped (after the events of Sil)
+
+N:148:·阿维尼安
+I:19:14:0
+W:20:10:50:35000
+P:1:4d3:0:0d0
+F:RADIANCE | RES_FEAR | RES_CONFU | RES_STUN | RES_HALLU
+D:一条大弓,是用一条被宰的龙的角所造的。许多弓,是宰制它的。
+
+
+###############################################################################
+# Arrows
+###############################################################################
+
+## The Arrow 'Dailir'
+## 1st age
+
+N:150:'黛莉尔'
+G:-:u
+I:17:1:0
+W:7:40:1:20000
+P:+11:0d0:0:0d0
+D:贝列格·卡塔利翁的无纹箭.
+
+
+###############################################################################
+# Boots
+###############################################################################
+
+## The Pair of Boots of Finrod
+
+N:154:·芬罗德
+I:30:1:0
+W:15:20:20:40000
+P:0:0d0:3:1d1
+F:FREE_ACT
+D:芬罗德·费拉贡德,曾是纳尔加特龙王,是诺尔多王中最伟大,最聪明的一位,这些精良
+D:的靴子是专门为他而制的,但脚踏实地的动作一样敏捷,让你通过战斗就像跳舞一样.
+
+
+## The Pair of Boots of Taur-nu-fuin
+## (ability 4/8 is Master Hunter)
+
+N:155:·陶尔-努-富因
+I:30:1:2
+W:12:15:20:25000
+P:0:0d0:1:1d1
+F:STEALTH | PERCEPTION
+B:4/8
+D:这些靴子帮助了不止一个人逃离了可怕的森林陶尔努-富因.
+
+
+## The Pair of Boots of the Mole
+## (ability 2/0 is Dodging)
+## (ability 3/5 is Vanish)
+
+N:156:·鼹鼠
+I:30:1:0
+W:5:10:15:25000
+P:0:0d0:0:1d2
+B:3/5:2/0
+D:穿着黑毛皮的精制靴子 简直是无耻的干净
+
+
+## The Pair of Greaves of Orodreth
+
+N:158:·欧洛德瑞斯
+I:30:2:1
+W:10:20:70:12000
+P:0:0d0:-1:1d2
+F:DEX | RES_FIRE
+D:是为精灵之父奥罗卓特而造的这些精美的革雷,是为在贝勒良德战争初期与巴尔罗格
+D:人,火魔进行战斗而造的.
+
+
+## The Pair of Greaves of the Helcaraxe
+
+N:159:·赫尔卡拉克西
+I:30:2:0
+W:14:20:80:12000
+P:0:0d0:0:1d3
+F:RES_COLD | REGEN
+F:SUST_STR | SUST_CON | SUST_DEX | SUST_GRA
+D:在诺尔多尔的所有行动中,据说没有比赫尔卡拉克斯号冰的穿越更难得的了。
+
+
+###############################################################################
+# Gloves
+###############################################################################
+
+## The Set of Gloves of the Swallow
+## (ability 1/1 is Fletchery)
+
+N:161:·燕子
+I:31:1:2
+W:8:12:5:36000
+P:0:0d0:0:1d1
+F:ARCHERY
+B:1/1
+D:这对手套上印有燕子宫的徽章,燕子宫用雄伟的弓来保护贡多林免受伤害.
+
+
+## The Set of Gloves of Celebrimbor
+## 1st age namesake
+## (ability 6/4 is Expertise)
+
+N:162:·凯勒布林博
+I:31:1:0
+W:10:12:5:36000
+P:0:0d0:0:1d1
+B:6/4
+F:FREE_ACT
+D:纳哥特龙德的珠宝匠 塞莱布林博尔戴着一双手套 他有一天会伪造权力戒指
+
+
+## The Set of Gloves of Rumil
+## (ability 0/7 is Subtlety)
+
+N:163:·鲁米尔
+I:31:1:1
+W:8:25:5:36000
+P:0:0d0:0:1d0
+F:GRA
+B:0/7
+D:双皮手套,能让你小心翼翼
+
+## The Set of Gauntlets 'Azdulag'
+## (ability 0/2 is Knockback)
+
+
+N:165:'阿兹杜拉格'
+I:31:2:1
+W:14:20:50:60000
+P:0:0d0:-1:2d1
+F:STR | DARKNESS
+B:0/2
+D:莫戈斯为伟大的兽医长戈尔达兹 铸造的残酷的护身符 与莫戈斯在达戈尔努因吉利阿
+D:斯的主人一起死去
+
+
+## The Set of Gauntlets of Bregolas
+
+N:166:·布雷戈拉斯
+I:31:2:0
+W:12:8:60:40000
+P:2:0d0:0:1d2
+F:RES_COLD
+D:拉德罗斯领主布雷戈拉斯的毛线盖特勒斯,在达戈尔布拉戈拉赫战役中与芬戈尔芬的
+D:儿子们肩并肩战斗而死.
+
+
+## The Mithril Gauntlets 'Silverhand'
+## (ability 6/2 is Jeweller)
+
+N:167:'银手'
+I:31:3:1
+W:15:10:10:20000
+P:0:0d0:0:1d2
+F:DEX
+B:6/2
+D:这些奇特的手套像铁一样坚硬,但又像精细的皮革一样坚硬。 戴手套的手比赤裸的更
+D:精致和快速地运动。
+
+
+###############################################################################
+# Lights
+###############################################################################
+
+## The Lesser Jewel of Finwe
+## 1st age namesake
+
+N:170:·芬威
+G:*:o
+I:39:2:2
+W:4:5:1:10000
+P:0:0d0:0:0d0
+F:RES_FIRE | LIGHT
+D:当莫戈斯杀死诺尔多王的芬威时,他从他的国库中拿走了许多珠宝,现在大部分都输给
+D:了无光者,但这个却闪耀着纯洁的。
+
+
+###############################################################################
+# Morgoth Artefacts
+###############################################################################
+
+## The Massive Iron Crown of Morgoth (no Silmarils)
+## 1st age
+## (automatic drop -- don't move)
+
+N:175:·魔苟斯
+I:33:50:0
+W:20:1:4000:10000000
+P:0:0d0:0:0d0:0
+F:INSTA_ART
+D:这座平原铁冠一旦拥有了阿伊努尔人中最强大的力量, 现在只拥有三个空插座: 洞穴
+D:应该在哪里是星星。
+
+
+## The Massive Iron Crown of Morgoth (one Silmaril)
+## 1st age
+## (automatic drop -- don't move)
+
+N:176:·魔苟斯
+I:33:50:4
+W:20:1:4000:10000000
+P:0:0d0:0:0d0:0
+F:INSTA_ART
+D:这座平原铁冠 将中地最珍贵的 锡尔马里尔 挂在它上面
+
+
+## The Massive Iron Crown of Morgoth (two Silmarils)
+## 1st age
+## (automatic drop -- don't move)
+
+N:177:·魔苟斯
+I:33:50:5
+W:20:1:4000:10000000
+P:0:0d0:0:0d0:0
+F:INSTA_ART
+D:拥有阿伊努尔人中最强大的人 拥有的很多力量 这座铁冠 上面挂着剩下的两座 中地
+D:最伟大的宝藏
+
+
+## The Massive Iron Crown of Morgoth (three Silmarils)
+## 1st age
+## (automatic drop -- don't move)
+
+N:178:·魔苟斯
+I:33:50:6
+W:20:1:4000:10000000
+P:0:0d0:0:0d0:0
+F:INSTA_ART
+D:这座铁冠包含了阿伊努尔人中最强大的人的大部分力量,它在上面挂着三颗西尔马里
+D:尔,这是中地最大的宝藏。 试图从王冠上割下一个西尔马里尔,并立在它上面,按(k)
+D:。
+
+
+## The Mighty Hammer 'Grond'
+## 1st age
+## (automatic drop -- don't move)
+
+N:179:'格龙德'
+I:21:50:3
+W:20:1:1000:500000
+P:-9:6d5:0:0d0
+F:TUNNEL
+F:INSTA_ART
+D:黑暗魔力的魔锤 被黑暗魔力所笼罩 魔力的掌握者掌握着摩高斯所有仆人的性命
+
+
+###############################################################################
+# Smithing Template Artefacts
+#
+# These provide the limits on which flags can appear on which tvals.
+#
+# The following additions are hard coded in the source:
+#   - Throwing items get Perfect Balance
+#   - War Hammers get Smithing
+###############################################################################
+
+## The Ultimate TV_SWORD
+
+N:182:'终极'
+I:23:0:0
+F:STR | DEX | CON | GRA | NEG_STR | NEG_DEX | NEG_CON | NEG_GRA
+F:STEALTH | PERCEPTION | WILL | SONG
+F:TUNNEL | SHARPNESS | VAMPIRIC | CHEAT_DEATH | ACCURATE
+F:SLAY_ORC | SLAY_TROLL | SLAY_WOLF | SLAY_SPIDER
+F:SLAY_UNDEAD | SLAY_RAUKO | SLAY_DRAGON
+F:BRAND_ELEC | BRAND_FIRE | BRAND_COLD | BRAND_POIS
+F:SUST_STR | SUST_DEX | SUST_CON | SUST_GRA
+F:RES_FIRE | RES_COLD | RES_POIS | RES_BLEED
+F:RES_FEAR | RES_BLIND | RES_CONFU | RES_STUN | RES_HALLU
+F:SLOW_DIGEST | LIGHT | REGEN | SEE_INVIS | FREE_ACT
+F:HUNGER | DARKNESS | DANGER | AGGRAVATE | LIGHT_CURSE
+F:HAUNTED | FEAR | VUL_FIRE | VUL_COLD | VUL_POIS
+F:INSTA_ART
+
+
+## The Ultimate TV_POLEARM
+
+N:183:'终极'
+I:22:0:0
+F:STR | DEX | CON | GRA | NEG_STR | NEG_DEX | NEG_CON | NEG_GRA
+F:STEALTH | PERCEPTION | WILL | SONG
+F:TUNNEL | SHARPNESS | VAMPIRIC | CHEAT_DEATH | ACCURATE
+F:SLAY_ORC | SLAY_TROLL | SLAY_WOLF | SLAY_SPIDER
+F:SLAY_UNDEAD | SLAY_RAUKO | SLAY_DRAGON
+F:BRAND_ELEC | BRAND_FIRE | BRAND_COLD | BRAND_POIS
+F:SUST_STR | SUST_DEX | SUST_CON | SUST_GRA
+F:RES_FIRE | RES_COLD | RES_POIS | RES_BLEED
+F:RES_FEAR | RES_BLIND | RES_CONFU | RES_STUN | RES_HALLU
+F:SLOW_DIGEST | LIGHT | REGEN | SEE_INVIS | FREE_ACT
+F:HUNGER | DARKNESS | DANGER | AGGRAVATE | LIGHT_CURSE
+F:HAUNTED | FEAR | VUL_FIRE | VUL_COLD | VUL_POIS
+F:INSTA_ART
+
+
+## The Ultimate TV_HAFTED
+
+N:184:'终极'
+I:21:0:0
+F:STR | DEX | CON | GRA | NEG_STR | NEG_DEX | NEG_CON | NEG_GRA
+F:STEALTH | PERCEPTION | WILL | SONG | CHEAT_DEATH | ACCURATE
+F:TUNNEL
+F:SLAY_ORC | SLAY_TROLL | SLAY_WOLF | SLAY_SPIDER
+F:SLAY_UNDEAD | SLAY_RAUKO | SLAY_DRAGON
+F:BRAND_ELEC | BRAND_FIRE | BRAND_COLD | BRAND_POIS
+F:SUST_STR | SUST_DEX | SUST_CON | SUST_GRA
+F:RES_FIRE | RES_COLD | RES_POIS | RES_BLEED
+F:RES_FEAR | RES_BLIND | RES_CONFU | RES_STUN | RES_HALLU
+F:SLOW_DIGEST | LIGHT | REGEN | SEE_INVIS | FREE_ACT
+F:HUNGER | DARKNESS | DANGER | AGGRAVATE | LIGHT_CURSE
+F:HAUNTED | FEAR | VUL_FIRE | VUL_COLD | VUL_POIS
+F:INSTA_ART
+
+
+## The Ultimate TV_DIGGING
+
+N:185:'终极'
+I:20:0:0
+F:STR | DEX | CON | NEG_STR | NEG_DEX | NEG_CON
+F:WILL
+F:VAMPIRIC
+F:SLAY_ORC | SLAY_TROLL | SLAY_WOLF | SLAY_SPIDER
+F:SLAY_UNDEAD | SLAY_RAUKO | SLAY_DRAGON
+F:BRAND_ELEC | BRAND_FIRE | BRAND_COLD | BRAND_POIS
+F:SUST_STR | SUST_DEX | SUST_CON
+F:RES_FIRE | RES_COLD | RES_POIS | RES_BLEED
+F:RES_FEAR | RES_BLIND | RES_CONFU | RES_STUN | RES_HALLU
+F:SLOW_DIGEST | LIGHT | REGEN | SEE_INVIS | FREE_ACT
+F:HUNGER | DARKNESS | DANGER | AGGRAVATE | LIGHT_CURSE
+F:HAUNTED | FEAR | VUL_FIRE | VUL_COLD | VUL_POIS
+F:INSTA_ART
+
+
+## The Ultimate TV_BOW
+
+N:186:'终极'
+I:19:0:0
+F:RES_COLD | RES_POIS | RES_HALLU | RES_STUN | RES_CONFU | RES_BLEED
+F:RADIANCE | RES_FEAR | RES_BLIND | SEE_INVIS | SUST_DEX
+F:SUST_CON | SUST_STR | FREE_ACT | PERCEPTION | STEALTH
+F:HUNGER | DARKNESS | DANGER | AGGRAVATE | LIGHT_CURSE
+F:HAUNTED | FEAR | VUL_FIRE | VUL_COLD | VUL_POIS
+F:INSTA_ART | ACCURATE
+
+
+## The Ultimate TV_ARROW
+
+N:187:'终极'
+I:17:0:0
+F:SHARPNESS
+F:SLAY_ORC | SLAY_TROLL | SLAY_WOLF | SLAY_SPIDER
+F:SLAY_UNDEAD | SLAY_RAUKO | SLAY_DRAGON
+F:BRAND_FIRE | BRAND_COLD | BRAND_POIS
+F:HAUNTED | FEAR | VUL_FIRE | VUL_COLD | VUL_POIS
+F:INSTA_ART
+
+
+## The Ultimate TV_RING
+
+N:188:'终极'
+I:45:0:0
+F:STR | DEX | NEG_STR | NEG_DEX
+F:ARCHERY | STEALTH | PERCEPTION
+F:SUST_STR | SUST_DEX | MEDIC
+F:RES_FIRE | RES_COLD | RES_POIS | RES_BLEED
+F:RES_FEAR | RES_BLIND | RES_CONFU | RES_STUN | RES_HALLU
+F:SLOW_DIGEST | REGEN | SEE_INVIS | FREE_ACT | SPEED
+F:HUNGER | DANGER | AGGRAVATE | LIGHT_CURSE
+F:HAUNTED | FEAR | VUL_FIRE | VUL_COLD | VUL_POIS
+F:INSTA_ART
+
+
+## The Ultimate TV_AMULET
+
+N:189:'终极'
+I:40:0:0
+F:CON | GRA | NEG_CON | NEG_GRA
+F:STEALTH | PERCEPTION | WILL | SONG
+F:SUST_CON | SUST_GRA | CHEAT_DEATH | MEDIC
+F:RES_FEAR | RES_BLIND | RES_CONFU | RES_STUN | RES_HALLU
+F:SLOW_DIGEST | LIGHT | REGEN | SEE_INVIS | FREE_ACT
+F:HUNGER | DARKNESS | DANGER | AGGRAVATE | LIGHT_CURSE
+F:HAUNTED | FEAR | VUL_FIRE | VUL_COLD | VUL_POIS
+F:INSTA_ART
+
+
+## The Ultimate TV_LIGHT
+
+N:190:'终极'
+I:39:0:0
+F:GRA | NEG_GRA
+F:PERCEPTION | WILL
+F:SUST_GRA | CHEAT_DEATH
+F:RES_FEAR | RES_BLIND | RES_HALLU
+F:LIGHT | SEE_INVIS
+F:HUNGER | DARKNESS | DANGER | AGGRAVATE | LIGHT_CURSE
+F:HAUNTED | FEAR | VUL_FIRE | VUL_COLD | VUL_POIS
+F:INSTA_ART
+
+
+## The Ultimate TV_SOFT_ARMOR
+
+N:191:'终极'
+I:36:0:0
+F:STR | DEX | CON | GRA | NEG_STR | NEG_DEX | NEG_CON | NEG_GRA
+F:STEALTH | PERCEPTION | WILL | SONG
+F:SUST_STR | SUST_DEX | SUST_CON | SUST_GRA
+F:RES_FIRE | RES_COLD | RES_POIS | RES_BLEED
+F:RES_FEAR | RES_BLIND | RES_CONFU | RES_STUN | RES_HALLU
+F:SLOW_DIGEST | LIGHT | REGEN | SEE_INVIS | FREE_ACT | SPEED
+F:HUNGER | DARKNESS | DANGER | AGGRAVATE | LIGHT_CURSE
+F:HAUNTED | FEAR | VUL_FIRE | VUL_COLD | VUL_POIS
+F:INSTA_ART
+
+
+## The Ultimate TV_MAIL
+
+N:192:'终极'
+I:37:0:0
+F:STR | DEX | CON | GRA | NEG_STR | NEG_DEX | NEG_CON | NEG_GRA
+F:STEALTH | PERCEPTION | WILL | SONG | STAND_FAST
+F:SUST_STR | SUST_DEX | SUST_CON | SUST_GRA
+F:RES_FIRE | RES_COLD | RES_POIS | RES_BLEED
+F:RES_FEAR | RES_BLIND | RES_CONFU | RES_STUN | RES_HALLU
+F:SLOW_DIGEST | LIGHT | REGEN | SEE_INVIS | FREE_ACT | SPEED
+F:HUNGER | DARKNESS | DANGER | AGGRAVATE | LIGHT_CURSE
+F:HAUNTED | FEAR | VUL_FIRE | VUL_COLD | VUL_POIS
+F:INSTA_ART
+
+
+## The Ultimate TV_CLOAK
+
+N:193:'终极'
+I:35:0:0
+F:DEX | CON | NEG_DEX | NEG_CON
+F:STEALTH | SONG
+F:SUST_STR | SUST_DEX | SUST_CON | SUST_GRA
+F:RES_FIRE | RES_COLD | RES_BLEED
+F:RES_FEAR | RES_CONFU | RES_STUN | RES_HALLU
+F:SLOW_DIGEST | LIGHT | REGEN | FREE_ACT
+F:HUNGER | DARKNESS | DANGER | AGGRAVATE | LIGHT_CURSE
+F:HAUNTED | FEAR | VUL_FIRE | VUL_COLD | VUL_POIS
+F:INSTA_ART
+
+
+## The Ultimate TV_SHIELD
+
+N:194:'终极'
+I:34:0:0
+F:STR | CON | NEG_STR | NEG_CON
+F:WILL | CHEAT_DEATH | DAMAGE_SIDES
+F:SUST_STR | SUST_DEX | SUST_CON | SUST_GRA
+F:RES_FIRE | RES_COLD | RES_POIS | RES_BLEED
+F:RES_FEAR | RES_BLIND | RES_CONFU | RES_STUN
+F:LIGHT | REGEN | FREE_ACT
+F:HUNGER | DARKNESS | DANGER | AGGRAVATE | LIGHT_CURSE
+F:HAUNTED | FEAR | VUL_FIRE | VUL_COLD | VUL_POIS
+F:INSTA_ART
+
+
+## The Ultimate TV_HELM
+
+N:195:'终极'
+I:32:0:0
+F:STR | CON | GRA | NEG_STR | NEG_CON | NEG_GRA
+F:PERCEPTION | WILL | SONG
+F:SUST_STR | SUST_CON | SUST_GRA
+F:RES_FIRE | RES_COLD | RES_POIS | RES_BLEED
+F:RES_FEAR | RES_BLIND | RES_CONFU | RES_STUN | RES_HALLU
+F:LIGHT | REGEN | SEE_INVIS
+F:HUNGER | DARKNESS | DANGER | AGGRAVATE | LIGHT_CURSE
+F:HAUNTED | FEAR | VUL_FIRE | VUL_COLD | VUL_POIS
+F:INSTA_ART
+
+
+## The Ultimate TV_CROWN
+
+N:196:'终极'
+I:33:0:0
+F:GRA | NEG_GRA
+F:PERCEPTION | WILL | SONG
+F:SUST_GRA
+F:RES_FIRE | RES_COLD | RES_POIS
+F:RES_FEAR | RES_BLIND | RES_CONFU | RES_STUN | RES_HALLU
+F:LIGHT | REGEN | SEE_INVIS
+F:HUNGER | DARKNESS | DANGER | AGGRAVATE | LIGHT_CURSE
+F:HAUNTED | FEAR | VUL_FIRE | VUL_COLD | VUL_POIS
+F:INSTA_ART
+
+
+## The Ultimate TV_GLOVES
+
+N:197:'终极'
+I:31:0:0
+F:STR | DEX | NEG_STR | NEG_DEX
+F:ARCHERY | MEDIC
+F:REGEN | RES_BLEED
+F:SUST_STR | SUST_DEX
+F:FREE_ACT | RES_FIRE | RES_COLD | RES_POIS | RES_BLEED
+F:HUNGER | DANGER | AGGRAVATE | LIGHT_CURSE | DARKNESS
+F:HAUNTED | FEAR | VUL_FIRE | VUL_COLD | VUL_POIS
+F:INSTA_ART
+
+
+## The Ultimate TV_BOOTS
+
+N:198:'终极'
+I:30:0:0
+F:DEX | NEG_DEX
+F:STEALTH | STAND_FAST
+F:SUST_DEX | RADIANCE
+F:RES_FIRE | RES_COLD | RES_POIS | RES_BLEED
+F:RES_FEAR | RES_CONFU | REGEN
+F:FREE_ACT | SPEED | AVOID_TRAPS
+F:HUNGER | DARKNESS | DANGER | AGGRAVATE | LIGHT_CURSE
+F:HAUNTED | FEAR | VUL_FIRE | VUL_COLD | VUL_POIS
+F:INSTA_ART
+
+##
+## List of all relevant flags
+##
+#F:STR | DEX | CON | GRA | NEG_STR | NEG_DEX | NEG_CON | NEG_GRA
+#F:ARCHERY | STEALTH | PERCEPTION | WILL | SMITHING | SONG
+#F:DAMAGE_SIDES | CHEAT_DEATH
+#F:TUNNEL | SHARPNESS | VAMPIRIC
+#F:SLAY_ORC | SLAY_TROLL | SLAY_WOLF | SLAY_SPIDER
+#F:SLAY_UNDEAD | SLAY_RAUKO | SLAY_DRAGON
+#F:BRAND_ELEC | BRAND_FIRE | BRAND_COLD | BRAND_POIS
+#F:SUST_STR | SUST_DEX | SUST_CON | SUST_GRA
+#F:RES_FIRE | RES_COLD | RES_POIS
+#F:RES_FEAR | RES_BLIND | RES_CONFU | RES_STUN | RES_HALLU
+#F:RADIANCE | SLOW_DIGEST | LIGHT | REGEN | SEE_INVIS | FREE_ACT | SPEED
+#F:HUNGER | DARKNESS | SLOWNESS | DANGER | AGGRAVATE | LIGHT_CURSE
+#F:INSTA_ART
+
+
+###############################################################################
+# The 'Random' artefacts come next.
+#
+# They use indices 150 - 199.
+# But they are automatically generated, so aren't listed here.
+###############################################################################
+
+
+###############################################################################
+# The 'Self-made' artefacts come next.
+#
+# They use indices 200 - 249.
+# But they are automatically generated, so aren't listed here.
+###############################################################################
+

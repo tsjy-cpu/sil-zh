@@ -1,0 +1,138 @@
+# File: race.txt
+#
+# -----------------------------------------------------------------------------
+# vim: ft=conf
+#
+# The line above must be within the first 1-5 lines of this file. It is a
+# modeline for vim/neovim to parse this file as a "config" file, which
+# visually highlights `# ...` lines as comments, making this file easier to
+# parse and edit for a human.
+# -----------------------------------------------------------------------------
+#
+# This file is used to create the `lib/data/race.raw` file, which is
+# used to initialize the "player race" information for Sil.
+#
+# Do not modify this file unless you know exactly what you are doing,
+# unless you wish to risk possible system crashes and broken savefiles.
+#
+#
+# === Understanding race.txt ===
+#
+# N: race number : race name
+# S: str : dex : con : gra
+# I: history : agebase : agemax
+# H: hgt : modhgt
+# W: wgt : modwgt
+# C: house | house | etc
+# F: racial flags
+# E: tval : sval : min : max
+# D: description
+#
+# 'N' indicates the beginning of an entry. The serial number must
+#     increase for each new race.
+#
+# 'S' is for the stat modifiers - strength, dexterity, constitution, grace.
+#
+# 'I' is for info - starting point of the player history, base age,
+#     max age.
+#
+# 'H' is height info - base height, mod height.
+#
+# 'W' is weight info - base weight, mod weight.
+#
+# 'C' is for houses - the houses available to this race, separated by the '|'
+#     symbol. The houses are referenced by their ID from `house.txt`.
+#
+# 'F' is for racial flags.
+#
+# 'E' is for starting equipment - tval of the item, sval of the item,
+#     minimum amount, maximum amount.
+#
+# 'D' is for description. As many D: lines may be used as are needed
+#     to describe the race.
+
+
+# Version stamp (required)
+
+V:1.5.1
+
+# - Noldor:
+#   - The deep elves
+#   - Stat modifers  0 +1 +2 +2
+#   - Blade proficiency = a bonus of 1 to melee when wielding '|' weapons
+#   - Arc affinity = a bonus of 1 to archery and a free ability
+
+N:0:诺多族
+S:0:1:2:2
+I:1:20:4865
+H:78:3
+W:150:8
+C:1|2|3
+F:BOW_PROFICIENCY | SNG_AFFINITY
+E:39:0:3:3     # ~ Wooden Torches (3)
+E:80:37:3:3    # , Fragment of Lembas (3)
+E:23:7:1:1     # | Curved sword (1)
+D:诺尔多人被称为"深精灵",因为他们是精灵血统中最有学识和发明的,他们看到了瓦利
+D:诺尔的两棵树的光芒,并且获得了很多灵巧和技巧,他们高大而利特,然而精神强壮,可
+D:以忍受巨大的困难,他们的头发大多是暗黑的,眼睛灰白的.
+
+# - Sindar:
+#   - The grey elves
+#   - Stat modifers  -1 +1 +2 +1
+#   - Blade proficiency = a bonus of 1 to melee when wielding '|' weapons
+#   - Arc affinity = a bonus of 1 to archery and a free ability
+
+N:1:辛达族
+S:-1:1:2:1
+I:4:20:4865
+H:76:3
+W:148:8
+C:4|10
+F:BOW_PROFICIENCY | SNG_AFFINITY
+E:39:0:3:3     # ~ Wooden Torches (3)
+E:80:37:3:3    # , Fragment of Lembas (3)
+E:23:7:1:1     # | Curved sword (1)
+D:辛达是"格雷精灵",从未见过两棵树的吉祥光芒,但在他们的皇后麦雅尔人梅利安(Mel
+D:ian the Maiar)中发现了这棵树的回声,他们比诺尔多人学习得更少,实力更强,但声
+D:音公平,歌词天赋也颇佳.
+
+# - Naugrim:
+#   - The dwarves
+#   - Stat modifers  0 -1 +3 +1
+#   - Axe proficiency = a bonus of 1 to melee when wielding an axe
+#   - Arc penalty = a penalty of -1 to archery and abilities cost 500 more
+#   - Smt affinity = a bonus of 1 to smithing and a free ability
+
+N:2:瑙格族
+S:0:-1:3:1
+I:16:35:180
+H:54:2
+W:155:10
+C:5|6
+F:AXE_PROFICIENCY | ARC_PENALTY | SMT_AFFINITY
+E:39:0:3:3     # ~ Wooden Torches (3)
+E:80:35:5:5    # , Pieces of Dark Bread (5)
+E:23:7:1:1     # | Curved sword (1)
+D:矮人坚韧不拔,在友谊和敌意中迅速,他们长寿,远远超越了人类的疆界,但并非永远;
+D:他们身材矮小,腿部深处结实,胡子长,被辛达人称为‘Naugrim',意为‘发育迟缓的民
+D:众'.
+
+
+# - Edain:
+#   - The mortal men of the first age
+#   - Stat modifers  0 0 0 0
+
+N:3:伊甸人
+S:0:0:0:0
+I:21:15:45
+H:70:4
+W:150:12
+C:7|8|9
+E:39:0:3:3     # ~ Wooden Torches (3)
+E:80:35:5:5    # , Pieces of Dark Bread (5)
+E:23:7:1:1     # | Curved sword (1)
+D:埃达因人是贝勒良德的男士,他们从与诺尔多尔人的交易中获得了很多收益,并且比他
+D:们的亲属在山外长寿,然而,与精灵相比,他们更加虚弱,更容易被武器或杂乱的杀害,
+D:埃达因人居住在贝勒良德北部,帮助诺尔多尔人抑制莫尔戈斯的力量.
+
+

@@ -35,6 +35,12 @@
 
 #include "angband.h"
 
+#include <locale.h>
+#include <iconv.h>
+#include <errno.h>
+#include <string.h>
+#include <stdlib.h>
+
 #ifdef USE_GCU
 
 #include "main.h"
@@ -615,6 +621,55 @@ static errr Term_text_gcu(int x, int y, int n, byte a, cptr s)
     /* Move the cursor */
     wmove(td->win, y, x);
 
+    /* Chinese localization: convert GBK bytes to UTF-8 for ncursesw */
+    {
+        int ascii = 1;
+        for (i = 0; i < n; i++)
+        {
+            if (((const unsigned char *)s)[i] >= 0x80) { ascii = 0; break; }
+        }
+        if (!ascii)
+        {
+            static iconv_t cd = (iconv_t)-1;
+            if (cd == (iconv_t)-1)
+                cd = iconv_open("UTF-8", "GBK");
+
+            char out[1024];
+            size_t used = 0;
+
+            if (cd == (iconv_t)-1)
+            {
+                for (i = 0; i < n && used < sizeof(out) - 1; i++)
+                    out[used++] = (s[i] ? s[i] : ' ');
+            }
+            else
+            {
+                char inbuf[512];
+                int inlen = (n < (int)sizeof(inbuf)) ? n : (int)sizeof(inbuf) - 1;
+                for (i = 0; i < inlen; i++)
+                    inbuf[i] = (s[i] ? s[i] : ' ');
+                char *inp = inbuf;
+                size_t inleft = (size_t)inlen;
+                while (inleft > 0 && used < sizeof(out) - 4)
+                {
+                    char *outp = out + used;
+                    size_t outleft = sizeof(out) - used;
+                    size_t r = iconv(cd, &inp, &inleft, &outp, &outleft);
+                    used = sizeof(out) - outleft;
+                    if (r == (size_t)-1)
+                    {
+                        if (errno == E2BIG) break;
+                        if (used < sizeof(out) - 1) out[used++] = '?';
+                        inp++; inleft--;
+                    }
+                }
+            }
+            out[used] = 0;
+            waddnstr(td->win, out, (int)used);
+            return (0);
+        }
+    }
+
     /* Draw each character */
     for (i = 0; i < n; i++)
     {
@@ -732,6 +787,9 @@ static void hook_quit(cptr str)
 errr init_gcu(int argc, char** argv)
 {
     int i;
+
+    if (!setlocale(LC_CTYPE, ""))
+        setlocale(LC_CTYPE, "C.UTF-8");
 
     int num_term = MAX_TERM_DATA, next_win = 0;
 

@@ -1,0 +1,140 @@
+# File: house.txt
+#
+# -----------------------------------------------------------------------------
+# vim: ft=conf
+#
+# The line above must be within the first 1-5 lines of this file. It is a
+# modeline for vim/neovim to parse this file as a "config" file, which
+# visually highlights `# ...` lines as comments, making this file easier to
+# parse and edit for a human.
+# -----------------------------------------------------------------------------
+#
+# This file is used to create the "lib/data/house.raw" file, which is
+# used to initialize the "player house" information for Sil.
+#
+# Do not modify this file unless you know exactly what you are doing,
+# unless you wish to risk possible system crashes and broken savefiles.
+#
+#
+# === Understanding house.txt ===
+#
+# N: house number : house name
+# A: alternate house name
+# B: short house name
+# F: house flag
+# S: str : dex : con : gra
+# D: description
+#
+# 'N' indicates the beginning of an entry. The serial number must
+#     increase for each new house.
+#
+# 'A' is the alternate house name, so it can be used in the form:
+#     Caranthir of <house name>
+#
+# 'B' is the short house name when it needs to be displayed in
+#     a small space.
+#
+# 'F' is the house flags, which modify certain skills
+#
+# 'S' is the bonuses to stats: Str, Dex, Con, Gra
+#
+# 'D' is a textual description of the house
+
+
+# Version stamp (required)
+
+V:1.5.1
+
+N:0:无家族
+A:无家族
+B:无家族
+S:0:0:0:0
+D:
+
+N:1:费诺家族
+A:费诺家族
+B:费诺
+F:SMT_AFFINITY
+S:0:1:0:0
+D:费诺尔是诺尔多人中最伟大的,虽然骄傲而不屈服,他创造了摩高斯后来偷来的西尔马
+D:里尔人,他带领他的家过海去贝勒利安德追击,费诺尔家的人脾气暴躁,但能做伟大的
+D:美术.
+
+N:2:芬国昐家族
+A:芬国昐家族
+B:芬国昐
+F:WIL_AFFINITY
+S:0:0:1:0
+D:芬哥尔芬带领他的家进入贝勒里安德,以保护其人民免受莫尔戈斯的阴影,他们被费奥
+D:诺里安人背叛,不得不穿过北方的冰雪荒芜,他们的人民是最硬的和勇敢的,最被兽人
+D:所畏惧,最被莫尔戈斯所憎恨.
+
+N:3:费纳芬家族
+A:费纳芬家族
+B:费纳芬
+F:PER_AFFINITY
+S:0:0:0:1
+D:菲纳芬本人没有来到贝勒连德,但他的家许多都是在芬哥尔芬的旗帜下完成的,他们是
+D:诺尔多人中最美丽最明智的,他们都有金色的头发作为他们的瓦尼亚林祖先的印记.
+
+N:4:多瑞亚斯
+A:多瑞亚斯
+B:多瑞亚斯
+F:SNG_AFFINITY
+S:0:0:0:1
+D:辛达多住在多利亚斯的森林中,廷戈尔是他们的国王,她的权力从梅尼格罗斯起,与梅
+D:利安同在身边,她的权力隐藏着多利亚斯与莫尔戈斯的仆人,允许辛达多像他的影子长
+D:大前的日子一样狩猎和宴会.
+
+N:5:诺格罗德家族
+A:诺格罗德
+B:诺格罗德
+F:SMT_AFFINITY
+S:0:1:0:0
+D:诺格罗德,"霍洛夫堡",是蓝山下的一个矮人据点,铸造的建筑在它的深处大宅中燃烧
+D:得光亮,诺格罗德的铁匠们在所有的贝勒利昂德都是无与伦比的.
+
+N:6:贝烈戈斯特家族
+A:贝烈戈斯特
+B:贝烈戈斯特
+F:WIL_AFFINITY
+S:1:0:0:0
+D:贝莱戈斯特(Bellegost),"大堡垒",是蓝山北部范围内的一座矮堡垒,其壮观的战士们
+D:以其力量和他们战斗时佩戴的可怕的铁面具而闻名.
+
+N:7:贝奥家族
+A:贝奥家族
+B:贝奥
+F:EVN_AFFINITY
+S:0:0:0:1
+D:博尔家的人坚忍不拔,忍受艰难和悲伤,慢慢地流泪和笑声;他们的坚韧不拔不需要希
+D:望来支撑,他们大部分有棕色或灰灰色的眼睛的棕色头发.
+
+N:8:哈拉丁家族
+A:哈拉丁家族
+B:哈拉丁
+F:STL_AFFINITY
+S:0:1:0:0
+D:哈勒斯的宗族不热衷于说情,他们很少说话,因为他们不喜爱许多男人,他们中有许多
+D:人喜欢孤独,在绿木间自由游荡,他们大多是身材矮小的,头髮黑,眼睛黑。
+
+N:9:哈多家族
+A:哈多家族
+B:哈多
+F:MEL_AFFINITY
+S:1:0:0:0
+D:哈多家的人,快怒笑,战火猛烈,慷慨友敌,决心迅速,忠诚快,心怀喜悦,他们大多高大,
+D:有叶松或金色的头发,蓝灰色的眼睛和公平皮肤.
+
+# New Sindar House: should be moved into order when I next break savefile
+# compatibility (v 1.1?)
+
+N:10:法拉瑟瑞姆
+A:法拉斯
+B:法拉瑟瑞姆
+F:ARC_AFFINITY
+S:0:1:0:0
+D:廷格勒在轮球星下与梅利安相遇时,许多民俗绝望地再次找到他,并前往岸边——法拉
+D:斯号,启航前往瓦利诺尔,一些人在那里停留,和他们的领主,造船者西尔丹一起住在中
+D:地边缘的天堂里.
+

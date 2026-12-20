@@ -492,8 +492,8 @@ errr my_fgets(FILE* fff, char* buf, size_t n)
             }
         }
 
-        /* Ignore non-printables */
-        else if (isprint(c))
+        /* Ignore non-printables (allow high bytes for Chinese) */
+        else if (isprint(c) || ((unsigned char)c >= 0x80))
         {
             /* Store character in the buffer */
             *s++ = c;
@@ -2784,6 +2784,10 @@ static void msg_print_aux(u16b type, cptr msg)
     byte color;
     int w, h;
 
+    /* Chinese UI translation (exact-match table) */
+    if (msg)
+        msg = ui_translate_msg(msg);
+
     /* Obtain the size */
     (void)Term_get_size(&w, &h);
 
@@ -2899,6 +2903,9 @@ void msg_format(cptr fmt, ...)
     va_list vp;
 
     char buf[1024];
+
+    /* Translate the format string before formatting (placeholders preserved). */
+    fmt = ui_translate_msg(fmt);
 
     /* Begin the Varargs Stuff */
     va_start(vp, fmt);
@@ -3139,8 +3146,8 @@ void text_out_to_screen(byte a, cptr str)
             continue;
         }
 
-        /* Clean up the char */
-        ch = (isprint((unsigned char)*s) ? *s : ' ');
+        /* Clean up the char (allow high bytes for Chinese) */
+        ch = (isprint((unsigned char)*s) || ((unsigned char)*s >= 0x80) ? *s : ' ');
 
         /* Wrap words as needed */
         if ((x >= wrap - 1) && (ch != ' '))
@@ -3300,8 +3307,8 @@ void text_out_to_file(byte a, cptr str)
         /* Write that line to file */
         for (n = 0; n < len; n++)
         {
-            /* Ensure the character is printable */
-            ch = (isprint(s[n]) ? s[n] : ' ');
+            /* Ensure the character is printable (allow high bytes) */
+            ch = (isprint((unsigned char)s[n]) || ((unsigned char)s[n] >= 0x80) ? s[n] : ' ');
 
             /* Write out the character */
             fputc(ch, text_out_file);

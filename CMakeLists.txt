@@ -251,6 +251,7 @@ set(SIL_SOURCES
     src/squelch.c
     src/tables.c
     src/use-obj.c
+    src/ui_zh.c
     src/util.c
     src/variable.c
     src/wizard1.c
@@ -551,6 +552,7 @@ else()
         find_package(Curses REQUIRED)
         target_compile_definitions(${SIL_TARGET} PRIVATE USE_GCU)
         target_link_libraries(${SIL_TARGET} PRIVATE ${CURSES_LIBRARIES})
+        target_link_libraries(${SIL_TARGET} PRIVATE iconv)
         target_include_directories(${SIL_TARGET} PRIVATE ${CURSES_INCLUDE_DIRS})
     endif()
 

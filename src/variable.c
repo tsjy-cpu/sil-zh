@@ -28,6 +28,9 @@ byte version_minor = VERSION_MINOR;
 byte version_patch = VERSION_PATCH;
 byte version_extra = VERSION_EXTRA;
 
+/* TRUE = Chinese UI, FALSE = original English UI (set from SIL_LANG). */
+bool sil_use_chinese = TRUE;
+
 /*
  * Savefile version
  */

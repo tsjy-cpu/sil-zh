@@ -1402,23 +1402,33 @@ static bool player_birth_aux_1(void)
     Term_clear();
 
     /* Display some helpful information */
-    Term_putstr(
-        QUESTION_COL, HEADER_ROW, -1, TERM_L_BLUE, "Character Creation:");
+    if (sil_use_chinese)
+    {
+        Term_putstr(QUESTION_COL, HEADER_ROW, -1, TERM_L_BLUE, "\275\307\311\253\264\264\275\250\243\272");
+        Term_putstr(QUESTION_COL, INSTRUCT_ROW, -1, TERM_SLATE, "\267\275\317\362\274\374\321\241\324\361\262\313\265\245    \273\330\263\265\310\267\310\317\265\261\307\260\321\241\317\356");
+        Term_putstr(QUESTION_COL, INSTRUCT_ROW + 1, -1, TERM_SLATE, "         * \313\346\273\372\321\241\317\356       ESC \326\330\320\302\277\252\312\274\275\307\311\253");
+        Term_putstr(QUESTION_COL, INSTRUCT_ROW + 2, -1, TERM_SLATE, "         = \323\316\317\267\321\241\317\356             q \315\313\263\366");
+    }
+    else
+    {
+        Term_putstr(
+            QUESTION_COL, HEADER_ROW, -1, TERM_L_BLUE, "Character Creation:");
 
-    Term_putstr(QUESTION_COL, INSTRUCT_ROW, -1, TERM_SLATE,
-        "Arrow keys navigate the menu    Enter select the current menu item");
-    Term_putstr(QUESTION_COL, INSTRUCT_ROW + 1, -1, TERM_SLATE,
-        "         * random menu item       ESC restart the character");
-    Term_putstr(QUESTION_COL, INSTRUCT_ROW + 2, -1, TERM_SLATE,
-        "         = game options             q quit");
+        Term_putstr(QUESTION_COL, INSTRUCT_ROW, -1, TERM_SLATE,
+            "Arrow keys navigate the menu    Enter select the current menu item");
+        Term_putstr(QUESTION_COL, INSTRUCT_ROW + 1, -1, TERM_SLATE,
+            "         * random menu item       ESC restart the character");
+        Term_putstr(QUESTION_COL, INSTRUCT_ROW + 2, -1, TERM_SLATE,
+            "         = game options             q quit");
 
-    /* Hack - highlight the key names */
-    Term_putstr(QUESTION_COL + 0, INSTRUCT_ROW, -1, TERM_L_WHITE, "Arrow keys");
-    Term_putstr(QUESTION_COL + 32, INSTRUCT_ROW, -1, TERM_L_WHITE, "Enter");
-    Term_putstr(QUESTION_COL + 9, INSTRUCT_ROW + 1, -1, TERM_L_WHITE, "*");
-    Term_putstr(QUESTION_COL + 34, INSTRUCT_ROW + 1, -1, TERM_L_WHITE, "ESC");
-    Term_putstr(QUESTION_COL + 9, INSTRUCT_ROW + 2, -1, TERM_L_WHITE, "O");
-    Term_putstr(QUESTION_COL + 36, INSTRUCT_ROW + 2, -1, TERM_L_WHITE, "q");
+        /* Hack - highlight the key names */
+        Term_putstr(QUESTION_COL + 0, INSTRUCT_ROW, -1, TERM_L_WHITE, "Arrow keys");
+        Term_putstr(QUESTION_COL + 32, INSTRUCT_ROW, -1, TERM_L_WHITE, "Enter");
+        Term_putstr(QUESTION_COL + 9, INSTRUCT_ROW + 1, -1, TERM_L_WHITE, "*");
+        Term_putstr(QUESTION_COL + 34, INSTRUCT_ROW + 1, -1, TERM_L_WHITE, "ESC");
+        Term_putstr(QUESTION_COL + 9, INSTRUCT_ROW + 2, -1, TERM_L_WHITE, "O");
+        Term_putstr(QUESTION_COL + 36, INSTRUCT_ROW + 2, -1, TERM_L_WHITE, "q");
+    }
 
     while (phase <= 2)
     {

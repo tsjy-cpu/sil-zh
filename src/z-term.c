@@ -14,6 +14,8 @@
 
 #include "z-virt.h"
 
+extern const char* ui_translate_ui(const char* s);
+
 /*
  * This file provides a generic, efficient, terminal window package,
  * which can be used not only on standard terminal environments such
@@ -854,6 +856,26 @@ static void Term_fresh_row_text(int y, int x1, int x2)
     byte* scr_aa = Term->scr->a[y];
     char* scr_cc = Term->scr->c[y];
 
+    /* Chinese localization: if the row contains any GBK bytes, force a full
+       row redraw so double-byte characters are never split across text runs. */
+    {
+        int has_high = 0;
+        for (x = 0; x < Term->wid; x++)
+        {
+            if (((unsigned char)scr_cc[x]) >= 0x80) { has_high = 1; break; }
+        }
+        if (has_high)
+        {
+            x1 = 0;
+            x2 = Term->wid - 1;
+            for (x = 0; x < Term->wid; x++)
+            {
+                old_aa[x] = scr_aa[x] ^ 0xFF;
+                old_cc[x] = (char)(scr_cc[x] ^ 0x7F);
+            }
+        }
+    }
+
     /* The "always_text" flag */
     int always_text = Term->always_text;
 
@@ -1488,6 +1510,9 @@ errr Term_addstr(int n, byte a, cptr s)
     int w = Term->wid;
 
     errr res = 0;
+
+    /* Chinese static UI translation (exact-match table) */
+    s = ui_translate_ui(s);
 
     /* Handle "unusable" cursor */
     if (Term->scr->cu)

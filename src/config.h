@@ -47,7 +47,10 @@
  *
  * This will handle "gids" correctly once the permissions are set right.
  */
+/* Android/Termux seccomp blocks setegid/setregid; single-user, so skip. */
+#if !defined(__ANDROID__)
 #define SAFE_SETUID
+#endif
 
 /*
  * OPTION: Forbid the use of "fiddled" savefiles.  As far as I can tell,

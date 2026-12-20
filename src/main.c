@@ -283,6 +283,12 @@ int main(int argc, char* argv[])
 {
     int i;
 
+    {
+        const char* lang = getenv("SIL_LANG");
+        if (lang && (lang[0] == 'e' || lang[0] == 'E'))
+            sil_use_chinese = FALSE;
+    }
+
     bool done = FALSE;
 
     bool new_game = FALSE;

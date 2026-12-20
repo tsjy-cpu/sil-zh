@@ -1,0 +1,77 @@
+#!/data/data/com.termux/files/usr/bin/bash
+# Sil-Q 中英文切换启动器
+ZH_DIR="$HOME/sil-zh"
+EN_DIR="$HOME/sil-en"
+STATE="$HOME/.silq_lang"
+MARK="$HOME/.sil_lang_switch"
+
+LANG_CODE="zh"
+if [ -f "$STATE" ]; then
+  LANG_CODE="$(cat "$STATE" 2>/dev/null)"
+fi
+case "$LANG_CODE" in
+  en|zh) ;;
+  *) LANG_CODE="zh" ;;
+esac
+
+case "$1" in
+  zh|--zh|-z)
+    LANG_CODE="zh"
+    shift
+    ;;
+  en|--en|-e)
+    LANG_CODE="en"
+    shift
+    ;;
+  toggle)
+    if [ "$LANG_CODE" = "en" ]; then LANG_CODE="zh"; else LANG_CODE="en"; fi
+    shift
+    ;;
+  status)
+    echo "Sil-Q 当前默认语言：$LANG_CODE"
+    exit 0
+    ;;
+  -h|--help)
+    cat <<'HELP'
+用法: silq [zh|en|toggle|status] [游戏参数...]
+  无参数    以默认语言启动
+  zh        中文版
+  en        英文原版
+  toggle    切换默认语言并启动
+  status    显示默认语言
+
+游戏内按 Ctrl-L 也可以切换语言（会先存档，再自动读档重启）。
+示例: silq en -u<角色名>
+HELP
+    exit 0
+    ;;
+esac
+
+echo "$LANG_CODE" > "$STATE"
+
+while true; do
+  rm -f "$MARK"
+  if [ "$LANG_CODE" = "en" ]; then
+    cd "$EN_DIR" || exit 1
+    SIL_LANG=en ./sil "$@"
+  else
+    cd "$ZH_DIR" || exit 1
+    SIL_LANG=zh ./sil "$@"
+  fi
+  rc=$?
+
+  if [ -f "$MARK" ]; then
+    SAVE_NAME="$(head -n 1 "$MARK" 2>/dev/null)"
+    rm -f "$MARK"
+    if [ "$LANG_CODE" = "en" ]; then LANG_CODE="zh"; else LANG_CODE="en"; fi
+    echo "$LANG_CODE" > "$STATE"
+    if [ -n "$SAVE_NAME" ]; then
+      set -- "-u$SAVE_NAME"
+    else
+      set --
+    fi
+    continue
+  fi
+  break
+done
+exit $rc

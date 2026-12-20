@@ -1,0 +1,2108 @@
+# File: object.txt
+#
+# -----------------------------------------------------------------------------
+# vim: ft=conf
+#
+# The line above must be within the first 1-5 lines of this file. It is a
+# modeline for vim/neovim to parse this file as a "config" file, which
+# visually highlights `# ...` lines as comments, making this file easier to
+# parse and edit for a human.
+# -----------------------------------------------------------------------------
+#
+# This file is used to create the `lib/data/object.raw` file, which is
+# used to initialize the 'Object Kind' information for Sil.
+#
+# Do not modify this file unless you know exactly what you are doing,
+# unless you wish to risk possible system crashes and broken savefiles.
+#
+#
+# === Understanding object.txt ===
+#
+# N: serial number : & object name~
+# G: symbol : color
+# I: tval : sval : pval
+# W: depth : rarity : weight : cost
+# P: plus to-hit : damage dice : plus to-evasion : protection dice
+# A: depth / rarity : depth / rarity : etc
+# B: skill_id / ability_id
+# F: flag | flag | etc
+# D: description
+#
+# 'N' indicates the beginning of an entry. The serial number must
+#     increase for each new item. The '&' and '~' symbols are optional and
+#     used to include articles and pluralization as necessary to ensure
+#     grammatical correctness in object descriptions.
+#
+# 'G' is for graphics - symbol and color. There are 15 base colors, as
+#     follows:
+#
+#     D - Dark Gray    w - White          s - Gray          o - Orange
+#     r - Red          g - Green          b - Blue          u - Brown
+#     W - Light Gray   v - Violet         y - Yellow        R - Light Red
+#     G - Light Green  B - Light Blue     U - Light Brown
+#     d - 'flavoured' items
+#
+#     Extended colors use a numeric suffix (e.g., D1, g1).
+#
+# 'I' is for basic information. The tval is for the type of item, the
+#     sval identifies the subtype and the pval indicates the amount of
+#     effect the item has, if applicable (a fixed value: variable pvals
+#     are currently hard-coded.)
+#
+# 'W' is for extra information. Depth is the depth the object is normally
+#     found at (and defines what 'level' the object is, when determining how
+#     easy it is to use a wand, staff or rod, rarity determines how common the
+#     object is (currently unused, thanks to the A: allocation lines), weight is
+#     in tenth-pounds and cost is the item's base value.
+#
+# 'P' is for power information. The item's bonuses to attack and evasion
+#     as well as its damage and protection dice. Note that adding damage dice to
+#     armor won't aid your attacks, it will just set the damage done when it is thrown.
+#     Light sources have a 5th value (always 0).
+#
+# 'A' is for allocation - depth and rarity, in pairs. This allows an
+#     item to have multiple natural depths and rarities. It is used to
+#     ensure that certain vital items such as food and identify scrolls
+#     are found throughout the dungeon. The 'allocation' depth need not
+#     match the depth as specified in the 'W:' line.
+#
+# 'B' is for ability references. The format is skill_id/ability_id,
+#     indicating an ability granted by the item.
+#
+# 'F' is for flags. As many F: lines may be used as are needed to specify all
+#     the flags. Flags are separated by the '|' symbol.
+#
+# 'D' is for description. As many D: lines may be used as are needed
+#     to describe the object. Note that lines will need spaces at their
+#     ends or the beginning of the next line to prevent words from running
+#     together.
+
+
+# Version stamp (required)
+
+V:1.5.1
+
+
+##### Non-kind (contains the 'pile' picture) #####
+
+N:0:<pile>
+G:&:w
+
+
+
+##### The 'Special Artifacts' #####
+#
+# These objects do not specify 'full names' because the artifact name
+# is added in 'obj-desc.c' based on the artifact index ('i_ptr->name1').
+#
+# These objects do specify a 'base name, which is used when the object
+# is 'aware' (always true for lites)
+#
+# They specify 'physical colors', which over-ride the 'flavor' colors, if any.
+#
+# Note that ALL artifacts are given 'IGNORE_ALL',
+# so we do not need to specify that here.
+#
+# Note that the 'INSTA_ART' flag is used to prevent these objects from
+# being created without also turning them into artifacts.  This flag
+# must be specified both here and in the artifact template.
+#
+# The reason for having multiple 'ring' and
+# 'amulet' templates is to allow each 'special artifact' to
+# have a different 'color' and 'flavor', and also to allow the use of
+# special 'base names' (such as 'Necklace').
+
+
+# The Ring of Barahir
+#
+# The word 'Serpentine' should be just a flavor,
+# but I can get it to work like that yet.
+# Putting it here works almost as well.
+
+N:1:& 蛇纹戒指~
+G:=:g1
+I:45:32:0
+W:1:0:1:65000
+P:0:0d0:0:0d0
+F:INSTA_ART
+
+
+# The Ring of Melian
+
+N:2:& 戒指~
+G:=:D
+I:45:30:0
+W:1:0:1:65000
+P:0:0d0:0:0d0
+F:INSTA_ART
+
+
+# The Amulet of Tinfang Gelion
+
+N:3:& 护身符~
+G:":D
+I:40:10:0
+W:1:0:1:65000
+P:0:0d0:0:0d0
+F:INSTA_ART
+
+
+# The Pearl 'Nimphelos'
+
+N:4:& 珍珠~
+G:":w
+I:40:13:1
+W:1:0:1:100000
+P:0:0d0:0:0d0
+F:INSTA_ART
+
+
+# The Jewel 'Elessar'
+
+N:5:& 宝石~
+G:":g
+I:40:16:1
+W:1:0:1:50000
+P:0:0d0:0:0d0
+F:INSTA_ART
+
+
+# The Necklace of the Dwarves
+
+N:6:& 项链~
+G:":y
+I:40:12:1
+W:1:0:1:75000
+P:0:0d0:0:0d0
+F:INSTA_ART
+
+# Melkor artifacts
+
+# The Ring of Mairon
+
+N:7:& 戒指~
+G:=:D
+I:45:31:0
+W:1:0:1:1000
+P:0:0d0:0:0d0
+F:INSTA_ART
+
+# A base ring for self-made artifacts
+
+N:10:& 戒指~
+G:=:W
+I:45:40:0
+W:1:0:1:1000
+P:0:0d0:0:0d0
+F:INSTA_ART
+
+
+# A base amulet for self-made artifacts
+
+N:11:& 护身符~
+G:":W
+I:40:40:0
+W:1:0:1:1000
+P:0:0d0:0:0d0
+F:INSTA_ART
+
+
+# The Mighty Hammer 'Grond'
+
+N:19:& 威猛之锤~
+G:\:D
+I:21:50:0
+W:20:0:1000:1000
+P:-7:6d5:0:0d0
+F:INSTA_ART | TWO_HANDED
+
+
+# The Massive Iron Crown of Morgoth
+
+N:20:& 厚重铁王冠~
+G:]:D
+I:33:50:0
+W:20:0:4000:1000
+P:0:0d0:0:0d0
+F:INSTA_ART
+
+
+##### The Normal Item Types #####
+
+N:21:& 次级宝石~
+G:*:B
+I:39:2:0
+W:3:20:1:1000
+P:0:0d0:0:0d0:0
+A:3/20
+D:一种魔法般的闪烁的宝石,类似于一种Silmaril,但威力要小得多。你可以把它作为光
+D:源,半径为1平方,它会永远闪耀。
+
+##### Armor #####
+
+N:22:& 长袍~
+G:(:b
+I:36:2:0
+W:1:0:30:4
+P:0:0d0:1:1d0
+A:5/3:10/10
+F:ENCHANTABLE
+
+
+N:23:皮甲~
+G:(:U
+I:36:4:0
+W:1:0:70:18
+P:0:0d0:-1:1d4
+A:1/2
+
+
+N:26:镶钉皮甲~
+G:(:U1
+I:36:7:0
+W:2:0:130:200
+P:0:0d0:-2:1d6
+A:2/2
+
+
+N:27:加尔沃恩护甲~
+G:(:D
+I:36:11:0
+W:17:0:70:200
+P:0:0d0:-1:1d8
+A:17/20:22/4
+F:IGNORE_ALL | NO_SMITHING
+D:一种用格勒沃恩制成的装甲服:一种奇怪的闪亮的黑色金属,其可塑性很薄,又优美,但
+D:强度足以阻止刀刃和飞镖.
+
+
+N:30:& 锁甲胸衣~
+G:[:W
+I:37:4:0
+W:5:0:270:750
+P:-1:0d0:-3:2d4
+A:5/2:12/1:20/1
+D:由连环成的一件衬衫,从腰部下来.
+
+
+N:31:& 锁甲衫~
+G:[:s1
+I:37:6:0
+W:7:0:350:900
+P:-2:0d0:-4:2d5
+A:7/3:17/2
+D:由连结的环状形成长袖的装甲衬衫,下至大腿.
+
+
+N:38:& 秘银锁甲~
+G:[:B
+I:37:20:0
+W:7:0:150:7000
+P:0:0d0:-2:2d4
+A:7/80:15/10
+F:IGNORE_ALL | MITHRIL
+D:一件由连结的环状物形成的装甲衬衫.
+
+
+#### Skeletons ####
+
+
+N:40:& 兽人骸骨~
+G:~:w
+I:3:0:0
+W:1:1:130:0
+P:0:0d0:0:0d0
+A:1/1
+F:EASY_KNOW
+
+
+N:41:& 人类骸骨~
+G:~:w
+I:3:1:0
+W:8:5:120:0
+P:0:0d0:0:0d0
+A:3/3:6/3
+F:EASY_KNOW
+
+
+N:42:& 精灵骸骨~
+G:~:w
+I:3:2:0
+W:10:5:110:0
+P:0:0d0:0:0d0
+A:9/3:12/3
+F:EASY_KNOW
+
+
+##### Shields #####
+
+N:43:& 圆盾~
+G:):s
+I:34:3:0
+W:3:0:50:50
+P:0:0d0:0:1d3
+A:3/2
+
+
+N:44:& 鸢盾~
+G:):W
+I:34:5:0
+W:6:0:80:200
+P:-2:0d0:0:1d6
+A:6/1
+
+
+N:46:& 秘银盾~
+G:):B
+I:34:10:0
+W:8:0:40:10000
+P:-1:0d0:0:1d6
+A:8/80:14/10
+F:IGNORE_ALL | MITHRIL
+
+
+
+
+##### Edged Weapons #####
+
+N:56:& 匕首~
+G:|:w
+I:23:4:0
+W:1:0:5:10
+P:0:1d5:0:0d0
+A:1/1:10/1
+F:THROWING | MORE_SPECIAL
+
+
+N:57:& 弯剑~
+G:|:s
+I:23:7:0
+W:2:0:40:10
+P:-1:2d5:1:0d0
+A:2/2
+D:粗糙的刀片,但比没有好,它弯曲的就是半兽形的风格.
+
+
+N:60:& 短剑~
+G:|:w
+I:23:10:0
+W:1:0:20:90
+P:0:1d7:1:0d0
+A:1/1:12/1
+
+
+N:64:& 长剑~
+G:|:W
+I:23:17:0
+W:4:0:30:300
+P:0:2d5:1:0d0
+A:4/1:14/1
+
+
+N:67:& 手半剑~
+G:|:W
+I:23:21:0
+W:6:0:40:350
+P:-2:3d3:1:0d0
+A:6/2:14/2
+F:HAND_AND_A_HALF
+
+
+N:68:& 大剑~
+G:|:W
+I:23:25:0
+W:4:0:60:775
+P:-2:3d5:1:0d0
+A:4/1:14/1
+F:TWO_HANDED
+
+
+N:69:& 秘银长剑~
+G:|:B
+I:23:28:0
+W:5:0:20:5000
+P:1:2d5:1:0d0
+A:5/80:14/10
+F:IGNORE_ALL | MITHRIL
+
+
+N:70:& 秘银大剑~
+G:|:B
+I:23:30:0
+W:6:0:40:7000
+P:-2:3d6:1:0d0
+A:6/80:16/15
+F:IGNORE_ALL | TWO_HANDED | MITHRIL
+
+
+##### Axes & Polearms #####
+
+N:71:& 长矛~
+G:/:U
+I:22:1:0
+W:1:0:30:36
+P:0:1d9:0:0d0
+A:1/1:10/4
+F:THROWING | HAND_AND_A_HALF | POLEARM
+
+
+N:72:& 巨矛~
+G:/:u
+I:22:2:0
+W:4:0:60:36
+P:1:1d13:1:0d0
+A:4/2:12/4
+F:TWO_HANDED | POLEARM
+
+
+N:74:& 长柄刀~
+G:/:s
+I:22:4:0
+W:8:0:70:363
+P:-1:2d9:1:0d0
+A:8/2:16/2
+F:TWO_HANDED | POLEARM
+
+
+N:76:& 手斧~
+G:/:s
+I:22:11:0
+W:2:0:10:150
+P:-1:4d2:0:0d0
+A:2/4
+F:AXE
+
+
+N:77:& 战斧~
+G:/:s
+I:22:12:0
+W:4:0:45:304
+P:-3:3d4:0:0d0
+A:4/1:10/1
+F:HAND_AND_A_HALF | AXE
+
+
+N:81:& 巨斧~
+G:/:s
+I:22:13:0
+W:8:0:80:334
+P:-4:4d4:0:0d0
+A:8/2:15/1
+F:TWO_HANDED | AXE
+
+
+##### Blunt Weapons #####
+
+
+N:86:& 长棍~
+G:\:U
+I:21:3:0
+W:1:0:50:200
+P:0:2d5:2:0d0
+A:1/4
+F:TWO_HANDED | ENCHANTABLE | MORE_SPECIAL
+
+
+N:89:& 战锤~
+G:\:D1
+I:21:8:0
+W:6:0:50:225
+P:-2:4d1:0:0d0
+A:4/3
+F:HAND_AND_A_HALF
+
+
+##### Digging Tools #####
+
+
+N:96:& 铲子~
+G:\:s
+I:20:1:1
+W:5:0:50:10
+P:-3:2d2:0:0d0
+A:5/3:12/3
+F:TUNNEL | TWO_HANDED
+D:它可以作为武器装备,并允许你挖碎石.
+
+
+# Mattocks are canonically used as weapons by the dwarves
+
+N:98:& 鹤嘴锄~
+G:\:D
+I:20:3:2
+W:10:0:100:700
+P:-5:5d2:0:0d0
+A:10/3
+F:TUNNEL | TWO_HANDED
+D:它可以被装备为武器,并且(通常)允许你挖碎石或石英.
+
+
+
+##### Helms #####
+
+
+N:100:& 头盔~
+G:]:s1
+I:32:5:0
+W:3:0:50:75
+P:0:0d0:-1:1d2
+A:3/1
+
+
+N:101:& 巨盔~
+G:]:W
+I:32:6:0
+W:5:0:80:200
+P:0:0d0:-2:1d3
+A:5/1
+
+
+N:102:& 矮人面具~
+G:]:s
+I:32:7:0
+W:10:0:80:300
+P:0:0d0:-2:1d2
+A:10/8:16/8
+F:RES_FIRE
+D:完全面对掌舵, 由可怕的面孔所制造。
+
+
+N:103:& 秘银头盔~
+G:]:B
+I:32:8:0
+W:7:0:35:500
+P:0:0d0:-1:1d3
+A:7/80:12/10
+F:IGNORE_ALL | MITHRIL
+
+
+N:104:& 王冠~
+G:]:y
+I:33:11:0
+W:7:0:30:1000
+P:0:0d0:0:1d0
+F:INSTA_ART
+
+
+##### Cloaks #####
+
+N:106:& 斗篷~
+G:(:g
+I:35:1:0
+W:2:0:20:3
+P:0:0d0:1:1d0
+A:2/2:10/1
+
+
+N:107:& 暗影斗篷~
+G:(:D
+I:35:6:2
+W:12:0:10:4000
+P:0:0d0:3:1d0
+A:12/3
+F:DARKNESS | STEALTH
+
+
+N:108:& 狼皮~
+G:(:W
+I:35:20:0
+W:20:0:130:1000
+P:-3:0d0:-3:1d6
+F:INSTA_ART
+
+
+N:109:& 蝠皮~
+G:(:D1
+I:35:21:0
+W:23:0:50:1000
+P:-1:0d0:+2:0d0
+F:INSTA_ART
+
+
+##### Bows #####
+
+N:110:& 短弓~
+G:}:u
+I:19:12:0
+W:1:0:15:50
+P:0:1d7:0:0d0
+A:1/1:11/1
+
+
+N:111:& 长弓~
+G:}:U
+I:19:13:0
+W:6:0:30:120
+P:0:2d4:0:0d0
+A:6/3:16/3
+
+
+# Modelled on Earendil's bow
+
+N:112:& 龙角弓~
+G:}:U1
+I:19:14:0
+W:15:0:45:500
+P:0:4d2:0:0d0
+A:15/6
+F:NO_SMITHING
+
+
+##### Arrows #####
+
+N:116:& 箭~
+G:-:U
+I:17:1:0
+W:1:0:1:1
+P:0:0d0:0:0d0
+A:2/1:6/1:11/1:17/1
+
+
+##### Boots #####
+
+N:122:& 一双靴子~
+G:]:U
+I:30:1:0
+W:1:0:20:7
+P:0:0d0:0:1d1
+A:1/2:10/1
+
+
+N:123:& 一副护胫~
+G:]:s
+I:30:2:0
+W:4:0:80:19
+P:0:0d0:-1:1d2
+A:4/1:15/1
+F:IGNORE_FIRE
+
+
+N:124:& 一副秘银护胫~
+G:]:B
+I:30:3:0
+W:6:0:40:50
+P:0:0d0:0:1d2
+A:6/80:12/10
+F:IGNORE_ALL | MITHRIL
+
+
+##### Gloves #####
+
+N:125:& 一副手套~
+G:]:U
+I:31:1:0
+W:1:0:5:3
+P:0:0d0:0:1d0
+A:1/4:10/2
+
+
+N:126:& 一副臂铠~
+G:]:W
+I:31:2:0
+W:3:0:30:35
+P:-1:0d0:0:1d1
+A:3/1:11/1
+F:IGNORE_FIRE
+
+
+N:127:& 一副秘银臂铠~
+G:]:B
+I:31:3:0
+W:5:0:15:100
+P:0:0d0:0:1d1
+A:5/80:12/10
+F:IGNORE_ALL | MITHRIL
+
+
+##### Light Sources #####
+
+N:128:& 木火把~
+G:~:u
+I:39:0:0
+W:1:0:20:2
+P:0:0d0:0:0d0:0
+A:1/1:3/1
+F:NO_SMITHING | EASY_KNOW
+D:它可以作为光源装备,半径为1平方,也可以用来为另一支木制火炬加油,最多可达3000
+D:转光转折.
+
+
+N:129:& 黄铜提灯~
+G:~:U
+I:39:1:0
+W:5:0:30:35
+P:0:0d0:0:0d0:0
+A:5/2:9/1:13/1
+D:其作为光源可以装备半径为2平方,也可以用于为另一盏灯笼加油,最多可达7000转光
+D:转折.
+
+
+# Lesser Jewel is at index 21
+
+# Mallorn Torch is at index 411
+
+N:130:& 费艾诺之灯~
+G:~:B
+I:39:8:0
+W:12:0:10:1000
+P:0:0d0:0:0d0:0
+A:12/8:18/4
+F:MITHRIL
+D:一种魔法灯,用较小的珠宝光照亮,可以将它作为光源,半径为4平方,它永远照亮.
+
+
+N:131:& 精灵宝钻~
+G:*:w
+I:39:9:0
+W:25:0:1:100000
+P:0:0d0:0:0d0
+F:SEE_INVIS | SUST_GRA | EASY_KNOW
+F:IGNORE_ALL | NO_SMITHING
+D:你可以把它装成一个光源,半径为7平方,它会永远闪耀.
+
+##### Amulets #####
+
+
+N:132:最后的机会
+G:":d
+I:40:0:0
+W:7:0:1:20
+P:0:0d0:0:0d0
+A:12/40
+F:CHEAT_DEATH | EASY_KNOW
+
+
+N:133:体质
+G:":d
+I:40:1:0
+W:8:0:1:500
+P:0:0d0:0:0d0
+A:8/5
+F:CON | SUST_CON
+
+
+N:134:恩典
+G:":d
+I:40:2:0
+W:10:0:1:500
+P:0:0d0:0:0d0
+A:10/5
+F:GRA | SUST_GRA
+
+
+N:135:再生
+G:":d
+I:40:3:0
+W:12:0:1:600
+P:0:0d0:0:0d0
+A:8/3
+F:REGEN | EASY_KNOW
+
+
+N:136:保全
+G:":d
+I:40:4:0
+W:14:0:1:20000
+P:0:0d0:0:0d0
+A:6/3
+F:SUST_CON
+F:SUST_GRA | SLOW_DIGEST | IGNORE_ALL
+F:EASY_KNOW
+
+
+N:137:蒙福之地
+G:":d
+I:40:5:0
+W:16:0:1:30000
+P:0:0d0:0:0d0
+A:16/6
+F:GRA | SUST_GRA | LIGHT
+
+
+N:138:萦绕的梦境
+G:":d
+I:40:6:0
+W:9:0:1:0
+P:0:0d0:0:0d0
+A:9/3
+F:HAUNTED | SEE_INVIS | EASY_KNOW
+
+
+# (ability 4/2 is Keen Senses)
+N:139:警觉之眼
+G:":d
+I:40:7:0
+W:4:0:1:0
+P:0:0d0:0:0d0
+A:10/20
+F:PERCEPTION | RES_HALLU
+B:4/2
+
+##### Rings #####
+
+# (ability 4/4 is Alchemy)
+N:150:秘密
+G:=:d
+I:45:0:0
+W:15:0:1:500
+P:0:0d0:0:0d0
+A:15/30
+F:PERCEPTION
+B:4/4
+
+
+N:151:蓝色山脉
+G:=:d
+I:45:1:0
+W:8:0:1:150
+P:0:0d0:0:0d0
+A:8/10
+F:WILL | RES_FEAR | RES_CONFU
+
+
+N:152:闪避
+G:=:d
+I:45:2:0
+W:8:0:1:500
+P:0:0d0:0:0d0
+A:8/15
+D:它可以帮助你避免敌人的打击。
+
+
+N:153:防护
+G:=:d
+I:45:3:0
+W:7:0:1:500
+P:0:0d0:0:0d0
+A:7/4
+D:它提供保护,防止损害。
+
+
+N:154:力量
+G:=:d
+I:45:4:0
+W:9:0:1:500
+P:0:0d0:0:0d0
+A:9/25
+F:STR | SUST_STR
+
+
+N:155:敏捷
+G:=:d
+I:45:5:0
+W:10:0:1:500
+P:0:0d0:0:0d0
+A:10/25
+F:DEX | SUST_DEX
+
+
+N:156:冰霜
+G:=:d
+I:45:6:0
+W:9:0:1:250
+P:0:0d0:0:0d0
+A:9/3
+F:RES_FIRE | EASY_KNOW
+
+
+N:157:温暖
+G:=:d
+I:45:7:0
+W:10:0:1:250
+P:0:0d0:0:0d0
+A:10/3
+F:RES_COLD | EASY_KNOW
+
+
+N:158:精准
+G:=:d
+I:45:8:0
+W:12:0:1:500
+P:0:0d0:0:0d0
+A:12/15
+D:帮助你打你的对手。
+
+
+N:159:行动自如
+G:=:d
+I:45:9:0
+W:12:0:1:1500
+P:0:0d0:0:0d0
+A:12/3
+F:FREE_ACT | EASY_KNOW
+
+
+# (ability 2/0 is Dodging)
+N:160:怯懦
+G:=:d
+I:45:10:0
+W:7:0:1:0
+P:0:0d0:0:0d0
+A:7/6
+F:FEAR | EASY_KNOW | LIGHT_CURSE
+B:2/0
+
+
+N:161:鲍格利尔的前锋
+G:=:d
+I:45:11:0
+W:6:0:1:300
+P:0:0d0:0:0d0
+A:6/2
+F:RES_STUN | SUST_STR | HUNGER | EASY_KNOW
+
+
+N:162:毒液终结
+G:=:d
+I:45:12:0
+W:6:0:1:1000
+P:0:0d0:0:0d0
+A:6/4
+F:RES_POIS | EASY_KNOW
+
+
+##
+
+
+N:171:莱昆迪（绿精灵）
+G:=:d
+I:45:21:0
+W:8:0:1:1000
+P:0:0d0:0:0d0
+A:8/20
+F:STEALTH | ARCHERY | EASY_KNOW
+
+
+#N:172:Wrath
+#G:=:d
+#I:45:22:0
+#W:10:0:1:0
+#P:0:0d0:0:0d0
+#A:10/2
+#F:AGGRAVATE | EASY_KNOW
+
+
+
+##### Staves #####
+
+
+N:191:囚禁
+G:_:d
+I:55:1:0
+W:6:0:50:400
+P:0:0d0:0:0d0
+A:5/3
+D:它可能关闭和锁住所有门 在视线。
+
+
+N:192:自由
+G:_:d
+I:55:2:0
+W:9:0:50:400
+P:0:0d0:0:0d0
+A:6/4:12/2
+D:它揭示了视线内的门和陷阱,并可能打开或摧毁它们。
+
+
+N:193:光明
+G:_:d
+I:55:3:0
+W:2:0:50:250
+P:0:0d0:0:0d0
+A:3/2:9/4
+D:它点亮了一个半径为7平方的区域, 加上整个房间,如果您现在在一个区域的话。 这
+D:会震撼效应区域内任何光敏生物。
+
+
+N:195:神圣
+G:_:d
+I:55:5:0
+W:6:0:50:400
+P:0:0d0:0:0d0
+A:4/2:10/4
+D:它能消除你拥有的诅咒
+
+
+N:196:理解
+G:_:d
+I:55:6:0
+W:10:0:50:400
+P:0:0d0:0:0d0
+A:8/2:14/1
+D:它识别一个项目。 (这可能会在不使用收费的情况下中止 。 )
+
+
+N:197:启示
+G:_:d
+I:55:7:0
+W:13:0:50:400
+P:0:0d0:0:0d0
+A:13/3
+D:揭示了你的周围环境.
+
+
+N:198:宝藏
+G:_:d
+I:55:8:0
+W:13:0:50:400
+P:0:0d0:0:0d0
+A:13/6
+D:它显示所有物品的行踪
+
+
+N:199:敌人
+G:_:d
+I:55:9:0
+W:13:0:50:400
+P:0:0d0:0:0d0
+A:6/4:14/2
+D:它让你知道所有怪物的行踪
+
+
+N:200:沉睡
+G:_:d
+I:55:10:0
+W:11:0:50:400
+P:0:0d0:0:0d0
+A:8/3:15/2
+D:它在眼前的所有怪物中引起极大的疲惫.
+
+
+N:201:威严
+G:_:d
+I:55:11:0
+W:9:0:50:400
+P:0:0d0:0:0d0
+A:8/3:15/2
+D:它在眼前引起所有怪物的恐惧.
+
+
+N:202:自知
+G:_:d
+I:55:12:0
+W:7:0:50:400
+P:0:0d0:0:0d0
+A:2/3
+D:它让你知道你的所有能力。
+
+
+N:203:守护
+G:_:d
+I:55:13:0
+W:11:0:50:400
+P:0:0d0:0:0d0
+A:11/3
+D:它可以用来创建护卫的格言,而你的对手在穿越时有困难.
+
+
+N:204:沮丧
+G:_:d
+I:55:14:0
+W:13:0:50:400
+P:0:0d0:0:0d0
+A:6/3:11/2
+D:令一切魔兽皆悉迷惑.
+
+
+N:206:充能
+G:_:d
+I:55:16:0
+W:11:0:50:400
+P:0:0d0:0:0d0
+A:11/12
+D:它可以让你给其他员工充电
+
+
+N:210:召唤
+G:_:d
+I:55:17:0
+W:7:0:50:0
+P:0:0d0:0:0d0
+A:3/3:12/2
+D:它把怪物召唤到目前的楼梯上
+
+
+N:211:阴影
+G:_:d
+I:55:18:0
+W:9:0:50:0
+P:0:0d0:0:0d0
+A:3/3
+D:它使一个半径为7平方的区域变暗,加上整个房间,如果你现在在一个房间的话.
+
+
+##### Horns #####
+
+N:240:恐惧
+G:?:d
+I:66:0:0
+W:7:0:10:100
+P:0:0d0:0:0d0
+A:7/6
+F:EASY_KNOW
+D:它的声音会给你的敌人带来恐怖.
+
+
+N:241:雷霆
+G:?:d
+I:66:1:0
+W:10:0:10:100
+P:0:0d0:0:0d0
+A:10/6
+F:EASY_KNOW
+D:声音让你的敌人惊呆了
+
+
+N:242:强击
+G:?:d
+I:66:2:0
+W:12:0:10:100
+P:0:0d0:0:0d0
+A:12/6
+F:EASY_KNOW
+D:它的声音会把你敌人击退
+
+
+N:243:爆裂
+G:?:d
+I:66:3:0
+W:13:0:10:100
+P:0:0d0:0:0d0
+A:13/6
+F:EASY_KNOW
+D:它的声音可以击碎石块,除了指南针方向外,勇敢的灵魂还可以瞄准它(<>)或下(>).
+
+
+N:250:警戒
+G:?:d
+I:66:4:0
+W:7:0:10:0
+P:0:0d0:0:0d0
+A:7/12
+F:EASY_KNOW
+D:它会向敌人挑战
+
+
+##### Potions #####
+
+
+N:313:米鲁沃
+G:!:d
+I:75:0:100
+W:11:0:5:1000
+P:0:0d0:0:0d0
+A:11/2:17/2
+F:EASY_KNOW
+D:它能治愈惊艳,困惑,幻觉,毒药,失明,割伤,恐惧。它能恢复你一半的健康,恢复你所
+D:有的嗓音。
+
+
+N:315:兽人烈酒
+G:!:d
+I:75:2:100
+W:3:0:5:100
+P:0:0d0:0:0d0
+A:3/1:7/1
+F:EASY_KNOW
+D:其能驱除一切恐惧,治病四分之一,令你眩晕(为二d4转).
+
+
+N:316:埃斯加尔都因
+G:!:d
+I:75:3:100
+W:4:0:5:200
+P:0:0d0:0:0d0
+A:4/3:12/6
+F:EASY_KNOW
+D:它给20d4转的感知力 以+10的奖金 恢复你四分之一的声音
+
+
+N:317:澄明
+G:!:d
+I:75:4:100
+W:6:0:5:100
+P:0:0d0:0:0d0
+A:3/1:13/1
+F:EASY_KNOW
+D:它能治愈惊艳,困惑,幻觉,结束你的愤怒。
+
+
+N:318:治疗
+G:!:d
+I:75:5:100
+W:9:0:5:300
+P:0:0d0:0:0d0
+A:9/1:15/1
+F:EASY_KNOW
+D:它能治愈所有的伤口 恢复你一半的健康
+
+
+N:319:声音
+G:!:d
+I:75:6:100
+W:13:0:5:300
+P:0:0d0:0:0d0
+A:13/1
+F:EASY_KNOW
+D:令汝复发声.
+
+
+N:320:真实视觉
+G:!:d
+I:75:7:100
+W:5:0:5:100
+P:0:0d0:0:0d0
+A:5/1:15/1
+F:EASY_KNOW
+D:它能恢复你的视力,并让你能够抵抗失明,抵抗幻觉,并且能看见10d4转弯的看不见的
+D:生物.
+
+
+N:321:解毒
+G:!:d
+I:75:8:100
+W:2:0:5:100
+P:0:0d0:0:0d0
+A:2/1:12/1
+F:EASY_KNOW
+D:能治一切现毒.
+
+
+N:322:迅捷
+G:!:d
+I:75:9:100
+W:5:0:5:200
+P:0:0d0:0:0d0
+A:5/1:15/1
+F:EASY_KNOW
+D:它使你更快速地移动(+1到速度),用于10d4转弯.
+
+
+N:323:元素抗性
+G:!:d
+I:75:10:100
+W:12:0:5:100
+P:0:0d0:0:0d0
+A:12/1:16/1
+F:EASY_KNOW
+D:它让你暂时抵抗火力和20d4转弯的冷气
+
+
+N:327:力量
+G:!:d
+I:75:14:100
+W:6:0:5:200
+P:0:0d0:0:0d0
+A:6/2:12/2
+F:EASY_KNOW
+D:它为20d4转弯的强度提供+3的奖金,在过程中恢复强度.
+
+
+N:328:敏捷
+G:!:d
+I:75:15:100
+W:7:0:5:200
+P:0:0d0:0:0d0
+A:7/2:13/2
+F:EASY_KNOW
+D:它为20d4转弯提供+3的分红,恢复了过程中的分力.
+
+
+N:329:体质
+G:!:d
+I:75:16:100
+W:8:0:5:200
+P:0:0d0:0:0d0
+A:8/2:14/2
+F:EASY_KNOW
+D:它为20d4轮的宪法提供+3的奖金,在进程中恢复宪法.
+
+
+N:330:恩典
+G:!:d
+I:75:17:100
+W:9:0:5:200
+P:0:0d0:0:0d0
+A:9/2:15/2
+F:EASY_KNOW
+D:它为20d4转弯给予+3的奖金,恢复了这一过程的优雅.
+
+##
+
+
+N:343:迟缓
+G:!:d
+I:75:22:100
+W:2:0:5:0
+P:0:0d0:0:0d0
+A:2/3
+F:EASY_KNOW
+D:它会拖慢你的速度(从1到速度),为10d4转弯.
+
+
+N:344:剧毒
+G:!:d
+I:75:23:100
+W:3:0:5:0
+P:0:0d0:0:0d0
+A:3/3
+F:EASY_KNOW
+D:其致五度四毒处.
+
+
+N:345:失明
+G:!:d
+I:75:24:100
+W:4:0:5:0
+P:0:0d0:0:0d0
+A:4/3
+F:EASY_KNOW
+D:其诱发10d4转弯失明.
+
+
+N:346:混乱
+G:!:d
+I:75:25:100
+W:6:0:5:0
+P:0:0d0:0:0d0
+A:6/3
+F:EASY_KNOW
+D:它会引起5d4转弯的混乱.
+
+
+N:348:笨拙
+G:!:d
+I:75:27:100
+W:9:0:5:0
+P:0:0d0:0:0d0
+A:9/3
+F:EASY_KNOW
+D:令其精进减一分.
+
+
+N:350:断连
+G:!:d
+I:75:29:100
+W:11:0:5:0
+P:0:0d0:0:0d0
+A:11/3
+F:EASY_KNOW
+D:令汝恩泽减一分.
+
+
+##### Chests #####
+
+# note that the steel and jewelled chests
+# give higher chances of good and great items
+
+N:372:& 小木箱~
+G:~:D1
+I:7:1:0
+W:5:0:200:20
+P:0:0d0:0:0d0
+A:5/4
+
+
+N:373:& 小铁箱~
+G:~:s
+I:7:2:0
+W:12:0:250:200
+P:0:0d0:0:0d0
+A:12/4
+F:IGNORE_ALL
+
+
+N:374:& 小珠宝箱~
+G:~:v1
+I:7:3:0
+W:19:0:750:250
+P:0:0d0:0:0d0
+A:19/8
+F:IGNORE_ALL
+
+
+N:375:& 大木箱~
+G:~:u
+I:7:11:0
+W:10:0:500:60
+P:0:0d0:0:0d0
+A:10/8
+
+
+N:376:& 大铁箱~
+G:~:W
+I:7:12:0
+W:17:0:750:250
+P:0:0d0:0:0d0
+A:17/8
+F:IGNORE_ALL
+
+
+N:377:& 大珠宝箱~
+G:~:v
+I:7:13:0
+W:24:0:750:250
+P:0:0d0:0:0d0
+A:24/8
+F:IGNORE_ALL
+
+
+N:378:& 精致礼盒~
+G:~:r
+I:7:4:0
+W:25:0:100:250
+P:0:0d0:0:0d0
+F:IGNORE_ALL | EASY_KNOW
+
+
+
+##### Herbs #####
+
+# Do not move Herb of Rage from this location, used by quests.
+
+N:380:狂怒
+G:,:d
+I:80:0:250
+W:3:0:1:25
+P:0:0d0:0:0d0
+A:3/2:9/1:15/4
+F:EASY_KNOW
+D:它会将你送入10d4转弯的黑暗愤怒(+1 Str/Con, -1 Dex/Gra,特殊melee攻击,抵抗恐
+D:惧),草本为正常情况下约250转弯提供营养.
+
+
+N:381:滋养
+G:,:d
+I:80:1:0
+W:5:0:1:50
+P:0:0d0:0:0d0
+A:3/2:13/1
+F:EASY_KNOW
+D:它可以提供正常情况下2000个转弯期的营养。
+
+# Do not move Herb of Terror from this location, used by quests.
+
+N:382:恐惧
+G:,:d
+I:80:2:250
+W:3:0:1:10
+P:0:0d0:0:0d0
+A:3/2:6/2
+F:EASY_KNOW
+D:它引起恐惧,持续10d4转弯,速度暴增,持续5d4转弯,草药在正常条件下为约250转弯提
+D:供营养.
+
+
+N:383:治疗
+G:,:d
+I:80:3:250
+W:7:0:1:75
+P:0:0d0:0:0d0
+A:7/2:17/2
+F:EASY_KNOW
+D:它可以治愈所有伤口,治愈你一半的健康。草药为正常情况下约250个转弯提供营养。
+
+
+N:384:恢复
+G:,:d
+I:80:4:250
+W:5:0:1:1000
+P:0:0d0:0:0d0
+A:5/4:9/2:19/2
+F:EASY_KNOW
+D:它可以恢复你所有的数据,每个最多3分。草药为正常情况下的大约250个转弯提供营
+D:养。
+
+
+N:385:空虚
+G:,:d
+I:80:5:0
+W:4:0:1:0
+P:0:0d0:0:0d0
+A:4/3
+F:EASY_KNOW
+D:令你更饿(正常情况下转一千转).
+
+
+N:386:幻象
+G:,:d
+I:80:6:250
+W:8:0:1:0
+P:0:0d0:0:0d0
+A:8/3
+F:EASY_KNOW
+D:它让你产生80d4转的幻觉,但可以治愈过程中的失明. 草药为正常情况下约250转的转
+D:折提供营养.
+
+
+N:387:迷醉
+G:,:d
+I:80:7:250
+W:8:0:1:0
+P:0:0d0:0:0d0
+A:8/3
+F:EASY_KNOW
+D:其诱导的颤抖持续10d4转弯,草本植物在正常条件下为约250转弯提供营养.
+
+
+N:388:虚弱
+G:,:d
+I:80:8:250
+W:8:0:1:0
+P:0:0d0:0:0d0
+A:8/3
+F:EASY_KNOW
+D:药草能为正常情况下的250个转弯提供营养
+
+
+N:389:疾病
+G:,:d
+I:80:9:250
+W:8:0:1:0
+P:0:0d0:0:0d0
+A:8/3
+F:EASY_KNOW
+D:它会降低你的身体1分 草药在正常情况下为大约250个转弯提供营养
+
+
+N:399:& 一块黑面包~
+G:,:s
+I:80:35:1500
+W:7:0:5:2
+P:0:0d0:0:0d0
+A:7/2:13/1
+F:EASY_KNOW
+D:它为正常条件下约1500个转弯提供了营养.
+
+
+N:400:& 一条肉干~
+G:,:u
+I:80:36:2000
+W:10:0:10:3
+P:0:0d0:0:0d0
+A:10/4:16/1
+F:EASY_KNOW
+D:它为正常条件下的大约2,000个转弯提供了营养.
+
+
+N:401:& 一块兰巴斯~
+G:,:y
+I:80:37:3000
+W:7:0:1:10
+P:0:0d0:0:0d0
+A:7/4:18/2
+F:EASY_KNOW
+D:它恢复了被排水的恩典点,在正常条件下为大约3000个转弯提供营养.
+
+
+##### Various #####
+
+
+N:402:& 一瓶油~
+G:!:y1
+I:77:0:3000
+W:7:0:10:3
+P:0:0d0:0:0d0
+A:7/2:13/1:19/1
+F:EASY_KNOW
+D:它可以用来为青铜灯笼提供3000转光的燃料,最多可达7000转光的转光.
+
+
+N:410:& 一块秘银~
+G:~:B
+I:4:0:0
+W:15:5:1:100
+P:0:0d0:0:0d0
+A:15/20
+F:EASY_KNOW
+D:银子的细小光滑 可以用在铸造物上 来制造微缩的
+
+
+#### Out of place ####
+
+N:411:& 梅隆火把~
+G:~:U
+I:39:3:0
+W:1:0:10:2
+P:0:0d0:0:0d0:0
+A:3/4:6/2
+F:NO_SMITHING | EASY_KNOW
+D:商场的木头燃烧光亮但短暂,可以将它作为光源,半径为3平方,也可以用来为另一支木
+D:制火炬加油,最多100转光圈.
+
+
+#### Damaged items ####
+
+N:420:& 生锈的头盔~
+G:]:s1
+I:32:1:0
+W:1:0:50:15
+P:0:0d0:-1:1d1
+A:1/1
+F:DAMAGED | NO_SMITHING
+
+N:421:& 一双破旧的靴子~
+G:]:U
+I:30:4:0
+W:1:0:20:7
+P:0:0d0:-1:1d1
+A:1/1
+F:DAMAGED | NO_SMITHING
+
+N:422:& 破裂的盾牌~
+G:):s
+I:34:1:0
+W:1:0:50:50
+P:-1:0d0:0:1d2
+A:1/1
+F:DAMAGED | NO_SMITHING
+
+N:451:& 笔记~
+G:~:W1
+I:2:1:0
+W:0:1:1:0
+P:0:0d0:0:0d0
+F:EASY_KNOW
+D:欢迎来到 Sil 。 游戏被设置在一个叫做 Angband 的 巨大的地牢里。
+D:您已经远行到北部去到达 Angband , 并且付出了很大的代价找到了您进入的路程。
+D:您计划将1000英尺的深水深地降入地球, 寻找黑暗的敌人 Morgoth 并从王冠上切掉
+D:一个 Silmaril, 这样它可能再次被自由使用 。 和其他许多 Roguelike 游戏一样,
+D:Sil 的图形都用文字代表: 您被 @, + 是门, + 是字条, 块是墙。
+D:尝试用键盘键键键移动, 或箭键键键来到达音符 。 (如果键盘不工作, 您可能需要
+D:按 Numlock ) 。
+
+
+N:452:& 笔记~
+G:~:W1
+I:2:2:0
+W:0:1:1:0
+P:0:0d0:0:0d0
+F:EASY_KNOW
+D:要继续, 您需要从那扇门中走进去 。 要打开一个门, 请试着移动它 。 有些门是锁
+D:上的, 那样的话, 您需要尝试多次才能选择锁。 或者, 您可以在移动时按住控制器
+D:按住门, 有些门卡住了, 那样的话, 击倒它们是唯一的过去 。 (注意 : 如果您允许
+D:选择用 hjkl 键移动, Control 行为会有所不同 —— 使用 / key 代替 。)
+
+
+N:453:& 笔记~
+G:~:W1
+I:2:3:0
+W:0:1:1:0
+P:0:0d0:0:0d0
+F:EASY_KNOW
+D:有许多不同类型的对象,它们以圆点符号为代表。例如,QQ是一把剑和(是一件装甲),
+D:要捡起来,请走在上方并按 (,) 。逗号键与您目前的方块相互作用。由于那里有物体
+D:,它会捡起来。要放下一个物体,请按 (d) 。
+
+
+N:454:& 笔记~
+G:~:W1
+I:2:4:0
+W:0:1:1:0
+P:0:0d0:0:0d0
+F:EASY_KNOW
+D:一旦你拿到这些物品,它们就会出现在您的库存中。您的库存会显示在主地图右侧的
+D:窗口中。如果无法看到此窗口,您也可以按 (i) 查看库存。
+
+
+N:455:& 笔记~
+G:~:W1
+I:2:5:0
+W:0:1:1:0
+P:0:0d0:0:0d0
+F:EASY_KNOW
+D:现在您可以查看您的库存, 尝试装备您的剑和装甲。 为此, 请按 (u) 键使用您想要
+D:使用的物项, 并随附该物项的库存信件。 当您同时配置了剑和装甲时, 将从库存中
+D:消失, 并出现在您的设备列表中( 右侧窗口中) 。 您也可以按 (e) 键查看设备 。
+
+
+N:456:& 笔记~
+G:~:W1
+I:2:6:0
+W:0:1:1:0
+P:0:0d0:0:0d0
+F:EASY_KNOW
+D:接下来, 游戏中最可怕的敌人是: 缠绕号。 它无法移动, 所以只要走到它上去,
+D:进入它去攻击。 然而, 记住在西尔死亡是最终的。 如果事情开始糟糕, 你永远可以
+D:撤退。
+
+
+N:457:& 笔记~
+G:~:W1
+I:2:7:0
+W:0:1:1:0
+P:0:0d0:0:0d0
+F:EASY_KNOW
+D:为了了解你需要了解的关于战斗的其他一切,你应该阅读游戏的手册中相应的页面。
+D:这对你最初的几场游戏来说不是必需的,而是帮助你探索西尔丰富的战术战斗系统.
+
+
+N:458:& 笔记~
+G:~:W1
+I:2:8:0
+W:0:1:1:0
+P:0:0d0:0:0d0
+F:EASY_KNOW
+D:无法从这个房间走出去, 但可能有一个秘密的门。 按(z) 或 (5) 等待一个转弯,
+D:并增强你的自然搜索能力。 尝试绕房间的墙走, 寻找一个秘密的门。 您也可以休息
+D:, 直到按(z) 或 (5) 时通过握住Shift来治愈。 战斗结束后, 这可能有所帮助 。
+
+
+N:459:& 笔记~
+G:~:W1
+I:2:9:0
+W:0:1:1:0
+P:0:0d0:0:0d0
+F:EASY_KNOW
+D:这里有弓,箭是一组箭头。拿起箭头,然后用(u)来挥动。现在,你可以用(f)来射箭。
+D:请在隔壁的房间里试一下。
+
+
+N:460:& 笔记~
+G:~:W1
+I:2:10:0
+W:0:1:1:0
+P:0:0d0:0:0d0
+F:EASY_KNOW
+D:如果您想要移动长距离, 请在移动时按住 Shift 键( 或按住 (.) ) 。
+D:您会连续移动, 直到发生需要注意的事情。 它甚至可以在走廊的角落中运行。 请尝
+D:试 。
+
+
+N:461:& 笔记~
+G:~:W1
+I:2:11:0
+W:0:1:1:0
+P:0:0d0:0:0d0
+F:EASY_KNOW
+D:走廊和一些像这样的房间没有点亮,迫使你依靠火炬或灯笼来取光. 黑暗和光线是西
+D:尔语中的一个主要主题.
+
+
+N:462:& 笔记~
+G:~:W1
+I:2:12:0
+W:0:1:1:0
+P:0:0d0:0:0d0
+F:EASY_KNOW
+D:您找到一个短剑。 请注意, 它被列在短剑( +0, 1d7) [ +1] 中。
+D:圆括号中的数字是攻击值, 而方括号中的数字是逃避的。 此短剑没有奖金击打, 使
+D:一个七边死亡, 并给逃利 + 1 。 相反, 您的弯曲剑有 - 1 精确度,
+D:使两个五边骰子受损, 也给逃利 。 此短剑也标记了 { special} 。
+D:这意味着它带有一些未知的魔法。 您必须发现它是什么。 现在尝试使用它( u )。
+D:(注: 如果您允许选择使用 hjkl 键移动, 您必须按 Control+( u) ) 。
+
+
+N:463:& 笔记~
+G:~:W1
+I:2:13:0
+W:0:1:1:0
+P:0:0d0:0:0d0
+F:EASY_KNOW
+D:这里有一套格鲁特枪(-1) [+0, 1d1] 。 这意味着它们给与你1的精确度的处罚,它们
+D:没有逃逸的奖金,它们吸收了1点(一方死亡的价值...... ) 。 相反,你的皮甲[-1,
+D:1d4] 有1个惩罚来躲避并吸收1个侧死亡的四面。 如你所见,锡尔的装甲和武器在攻
+D:击(打击的契机;损害)和防御(躲避的命中和减少损害)之间都有权衡。 哪些设备最好
+D:取决于具体情况。
+
+
+N:464:& 笔记~
+G:~:W1
+I:2:14:0
+W:0:1:1:0
+P:0:0d0:0:0d0
+F:EASY_KNOW
+D:如果你在半兽人面前挥舞短剑,你会发现它闪耀着光芒,向有感应力的玩家表明它具有
+D:对半兽人的魔力。这意味着它会对半兽人造成额外的伤害,使其1d7变成2d7:一个巨大
+D:的奖金。
+
+
+N:465:& 笔记~
+G:~:W1
+I:2:15:0
+W:0:1:1:0
+P:0:0d0:0:0d0
+F:EASY_KNOW
+D:安格班德的地牢里布满了许多陷阱。 附近有一个卡斯特罗普陷阱, 它暂时拖慢了您
+D:的速度。 与大多数陷阱一样, 它可以通过在试图移动时按住控制器( 或者按住( /)
+D:) 来解除它。 这也有可能触发陷阱。 由于它不太危险, 请试着解除它直到成功 。
+D:(注意: 如果您允许选择使用 hjkl 键移动, Control 行为不同 - 使用 / 键 。)
+
+N:466:& 笔记~
+G:~:W1
+I:2:16:0
+W:0:1:1:0
+P:0:0d0:0:0d0
+F:EASY_KNOW
+D:您的性格有四个主要统计: 强 、 Dexterity 、 Constitution 和 Grace。
+D:这些统计在屏幕左侧显示。 数字可以是正数或负数, 零代表这个时代人类的平均值(
+D: Edain) 。
+
+
+N:467:& 笔记~
+G:~:W1
+I:2:17:0
+W:0:1:1:0
+P:0:0d0:0:0d0
+F:EASY_KNOW
+D:您的强度主要影响您所处理的损伤。 您的强度可以在每次损伤中为每个强度点获得
+D:额外的侧面。 您的强度是 2, 所以您用弯曲的剑而不是 2d5 来完成 2d7 损伤。
+D:您仅使用短剑来完成 1d8 损伤, 因为您可以最多为每磅武器重的重的重的重的重的
+D:重的重的重的重的重的重的重的重的重的重的重的重的重的重的重的重的重的重的重
+D:的重的重的重的重的重的重的重的重的重的重的重的重的重的重的重的重的重的重的
+D:重的重的重的重的重的重的重的重的重的重的重的重的重的重的重的重的重的重的重
+D:的重的重的重的重的重的重的重的重的重的重的重的重的重的重的重的重的重的重的
+D:重的重的重的重的重的重的重的重的重的重的重的重的重的重的重的重的重的重的重
+D:的重的重的重的重的重的重的重的重的重的重的重的重的重的重的重的重的重的重的
+D:重的重的重的重的重的重的重的重的重的重
+
+
+N:468:& 笔记~
+G:~:W1
+I:2:18:0
+W:0:1:1:0
+P:0:0d0:0:0d0
+F:EASY_KNOW
+D:与其它游戏不同,在西尔,这是唯一影响最大健康的东西。 要在更具挑战性的对手中
+D:生存下去,你需要更好地避免他们的攻击或用装甲吸收破坏。
+
+
+N:469:& 笔记~
+G:~:W1
+I:2:19:0
+W:0:1:1:0
+P:0:0d0:0:0d0
+F:EASY_KNOW
+D:以及你的统计,你拥有8种技能。你的Dexterity 影响前4种:梅利、阿切利、Evasion
+D:和Steftth。
+
+
+N:470:& 笔记~
+G:~:W1
+I:2:20:0
+W:0:1:1:0
+P:0:0d0:0:0d0
+F:EASY_KNOW
+D:以及你的统计,你拥有8种技能。陛下会影响其中最后4种:感知、威尔、史密斯和宋。
+D:它也增加了你的“声音”,这是衡量你能够持续唱一首权力之歌多久的尺度。
+
+
+N:471:& 笔记~
+G:~:W1
+I:2:21:0
+W:0:1:1:0
+P:0:0d0:0:0d0
+F:EASY_KNOW
+D:要查看您的字符表, 请按( Excus) 来显示主菜单, 然后选择第二个选项。
+D:这将显示您的全部技能, 并且更多。 要退出只需按( Excus) ( 退出 Sil
+D:中的任何菜单或屏幕) 。 查看您的字符表的另一种方法是按 @ key 。
+
+
+N:472:& 笔记~
+G:~:W1
+I:2:22:0
+W:0:1:1:0
+P:0:0d0:0:0d0
+F:EASY_KNOW
+D:在Sil,你的性格从遇到敌人,杀死敌人,识别物品,以及到达地牢中的新深度中积累经
+D:验。你可以利用你获得的经验通过性格表来提高你的技能,但现在不要这样做。
+
+
+N:473:& 笔记~
+G:~:W1
+I:2:23:0
+W:0:1:1:0
+P:0:0d0:0:0d0
+F:EASY_KNOW
+D:有时你不知道屏幕上的角色代表什么。 要发现, 按 (l) 键, 允许您查看对象 。
+D:(注: 如果您启用了 hjkl 键, 您必须按 Control+ (l) 键移动 ) 。
+
+
+N:474:& 笔记~
+G:~:W1
+I:2:24:0
+W:0:1:1:0
+P:0:0d0:0:0d0
+F:EASY_KNOW
+D:有时你会识别出一个物品,但还是不知道它到底会做什么。您可以通过按 (x) 来检查
+D:它来发现更多。
+
+
+N:475:& 笔记~
+G:~:W1
+I:2:25:0
+W:0:1:1:0
+P:0:0d0:0:0d0
+F:EASY_KNOW
+D:有时你会忘记哪个键做什么,或者需要一个新的命令。您可以通过按 (?) 来查看所有
+D:键命令的列表 。
+
+
+N:476:& 笔记~
+G:~:W1
+I:2:26:0
+W:0:1:1:0
+P:0:0d0:0:0d0
+F:EASY_KNOW
+D:现在你知道的足够多,可以开始玩Sil,并且可能可以随心所欲地捡起大部分东西,如果
+D:想知道事情的准确操作方式,偶尔会引用手册。如果你想继续学习,请把门开到北边。
+D:如果你想开始一个适当的游戏,那么就穿过东边的通道。如果下次想跳过这部分的教
+D:学,在第一房和这个房间之间就有一个秘密门往南。
+
+
+N:477:& 笔记~
+G:~:W1
+I:2:27:0
+W:0:1:1:0
+P:0:0d0:0:0d0
+F:EASY_KNOW
+D:使用楼梯,在站立时类型(,).
+
+
+N:478:& 笔记~
+G:~:W1
+I:2:28:0
+W:0:1:1:0
+P:0:0d0:0:0d0
+F:EASY_KNOW
+D:锡尔的敌人有三个警戒级别,他们可以睡觉,不警惕,也可以警惕,当他们睡着了的时候
+D:,他们不动,他们的逃逸得分被定在[-5]。当他们不警惕的时候,他们就会四处乱跑,而
+D:他们的逃逸被减半。在锡尔,仍然不被注意的可能是巨大的优势。你可以尽量避免所
+D:有的敌人,只避免你无法处理的敌人,或者在他们睡眠中杀死他们。如果你非常小心,
+D:甚至可以不进行任何战斗就玩游戏。
+
+
+N:479:& 笔记~
+G:~:W1
+I:2:29:0
+W:0:1:1:0
+P:0:0d0:0:0d0
+F:EASY_KNOW
+D:隐形人将因你的隐形人技能而受影响。敌人将因你们身处多远而受惩罚,他们闭门数
+D:为五平。如果你们在敌人面前,他们将受报酬,他们将因你们在四周的每个楼层,而增
+D:加这种效果。他们将因你们在隐形人面前或(如果你们在外)在墙壁和房间的角落中隐
+D:藏而受罚。最后,他们要因发出声音而受罚,如参与战斗。
+
+
+N:480:& 笔记~
+G:~:W1
+I:2:30:0
+W:0:1:1:0
+P:0:0d0:0:0d0
+F:EASY_KNOW
+D:如果为了避免引起注意,你可以得到一个奖金,因为你不会动,或者慢慢移动( Stealth
+D: 模式)。要打开或关闭这个,请按(S) 。使用 Steart 模式并坚持到墙上,看看能否避
+D:开这些兽人士兵。如果不,不要绝望,隐形并不总是容易的。
+
+
+N:481:& 笔记~
+G:~:W1
+I:2:31:0
+W:0:1:1:0
+P:0:0d0:0:0d0
+F:EASY_KNOW
+D:似乎这里有一个洞。 要通过, 您需要对角移动。 使用键盘很容易, 但更难操作笔记
+D:本电脑。 要移动对角, 请使用键盘顶部的13 7 9 键。 这可能有点难学,
+D:但通常方便, 有时也是必要的。 如果您非常熟悉 hjkl 移动键, 可以在选项菜单中
+D:使用( 从主菜单中找到) 。
+
+
+N:482:& 笔记~
+G:~:W1
+I:2:32:0
+W:0:1:1:0
+P:0:0d0:0:0d0
+F:EASY_KNOW
+D:前面的走廊完全被封锁,但这里有铲子。如果你携带铲子,你可以使用控制(或(/))通
+D:过瓦砾进行隧道。在更深处,你可能会找到能够通过石英血管挖洞的马托克,甚至一些
+D:可以通过花岗岩挖洞的方法。强烈建议你冒险下潜到深处时携带一些挖洞手段,或者
+D:被困住。
+
+
+N:483:& 笔记~
+G:~:W1
+I:2:33:0
+W:0:1:1:0
+P:0:0d0:0:0d0
+F:EASY_KNOW
+D:一些角色学会唱权力之歌,这可以对你们,你们的敌人,甚至环境产生很大影响. 你的
+D:角色知道两首歌: 刺痛之歌,它能阻止你们流血,提高你们治愈的速度; 树之歌,它能
+D:增加你们的光线半径。 在这扇门后面,你会发现他们俩都有用。 按 (s) 开始或结束
+D:唱歌。
+
+
+N:484:& 笔记~
+G:~:W1
+I:2:34:0
+W:0:1:1:0
+P:0:0d0:0:0d0
+F:EASY_KNOW
+D:一些角色是Smithing 大师, 并创建了魔法物品。 要做到这一点, 您必须找到一个伪
+D:造的, 并且站在那里时按 (, ) 。 您的性格知道如何制作神奇的珠宝。 通过这个门
+D:找到伪造的, 并创建一个冰霜之环。 这将帮助您避免遭受那些有狂暴攻击的敌人的
+D:伤害 。
+
+N:485:& 笔记~
+G:~:W1
+I:2:35:0
+W:0:1:1:0
+P:0:0d0:0:0d0
+F:EASY_KNOW
+D:学宋和史密斯时,请从这扇门走过去
+
+N:486:& 笔记~
+G:~:W1
+I:2:36:0
+W:0:1:1:0
+P:0:0d0:0:0d0
+F:EASY_KNOW
+D:八种技能中每种都有一个与它相连的特有能力,每种类型的歌曲都是宋式技能的"能力
+D:",珠宝是史密斯技能的"能力".
+
+N:487:& 笔记~
+G:~:W1
+I:2:37:0
+W:0:1:1:0
+P:0:0d0:0:0d0
+F:EASY_KNOW
+D:查看当前的能力, 按 (Tab ) 。 你会发现, 每个技能都有一定的点数,
+D:可能还有一些必要的前期能力。 通常, 技能中的第一个能力需要500次经验, 然后是
+D:1000次, 1500次。 您必须在技能点和技能点上的经验之间找到正确的平衡。
+D:现在或许是将您的任何经验都用于技能或能力上的时候。
+
+
+N:488:& 笔记~
+G:~:W1
+I:2:38:0
+W:0:1:1:0
+P:0:0d0:0:0d0
+F:EASY_KNOW
+D:就是这样,你现在知道Sil了,可以真正开始。如果你需要更多的信息,就看看手册。你
+D:最后的挑战就在这里,而且几乎肯定意味着你的死亡。看看能否通过按下(,,,,,)让它
+D:渡过挑战,到达楼梯。
+
+
+N:489:& 笔记~
+G:~:W1
+I:2:39:0
+W:0:1:1:0
+P:0:0d0:0:0d0
+F:EASY_KNOW
+D:39.
+
+
+N:490:& 笔记~
+G:~:W1
+I:2:40:0
+W:0:1:1:0
+P:0:0d0:0:0d0
+F:EASY_KNOW
+D:40.
+
+
+##### New Items #####
+
+# New items sometimes have to go down here if there were not enough
+# indices to fit them in the right place, since moving indices around
+# breaks savefile compatibility.
+

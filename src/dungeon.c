@@ -1255,6 +1255,13 @@ static void process_command(void)
 
 #endif
 
+    /* Switch language (save, quit, launcher restarts in the other language) */
+    case KTRL('L'):
+    {
+        do_cmd_switch_language();
+        break;
+    }
+
     /* Save and quit */
     case KTRL('X'):
     case KTRL('C'):
