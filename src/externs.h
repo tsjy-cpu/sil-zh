@@ -937,6 +937,7 @@ extern void text_out(cptr str);
 extern void text_out_c(byte a, cptr str);
 extern const char* ui_translate_msg(const char* s);
 extern const char* ui_translate_ui(const char* s);
+extern const char* ui_translate_desc(const char* s);
 extern void clear_from(int row);
 extern bool askfor_aux(char* buf, size_t len);
 extern bool askfor_name(char* buf, size_t len);

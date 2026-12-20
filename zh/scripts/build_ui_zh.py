@@ -23,6 +23,139 @@ h1 = importlib.util.module_from_spec(spec2); spec2.loader.exec_module(h1)
 MSG_FUNCS = {'msg_print', 'msg_format', 'msg_print_aux'}
 UI_FUNCS = {'Term_putstr', 'Term_addstr', 'c_put_str', 'put_str', 'prt', 'note'}
 
+
+# text_out()/text_out_c() 完整句子（desc 表）
+DESC_OVERRIDES = {
+    # 怪物知识界面（monster1.c）
+    '%^s breeds explosively.  ': '%^s繁殖极快。  ',
+    '%^s cannot be critically hit.  ': '%^s不会被暴击。  ',
+    '%^s does not deign to pursue you.  ': '%^s不屑于追赶你。  ',
+    '%^s has no physical attacks.  ': '%^s没有物理攻击。  ',
+    '%^s is a servant of the dark.  ': '%^s是黑暗的仆从。  ',
+    '%^s is mindless.  ': '%^s没有心智。  ',
+    '%^s is resistant to critical hits.  ': '%^s对暴击有抗性。  ',
+    '%^s is surrounded by shimmering haze of ever changing elements (%dd%d).  ':
+        '%^s被不断变幻元素的闪耀雾气环绕（%dd%d）。  ',
+    '%^s is unintelligent.  ': '%^s缺乏智慧。  ',
+    '%^s is very difficult to see.  ': '%^s极难被看见。  ',
+    '%^s regenerates quickly.  ': '%^s回复很快。  ',
+    '%^s sometimes appears in groups.  ': '%^s有时成群出现。  ',
+    '%^s usually appears in groups.  ': '%^s通常成群出现。  ',
+    '%^s usually appears with escorts.  ': '%^s通常有护卫随行。  ',
+    '%^s usually appears with many escorts.  ': '%^s通常有许多护卫随行。  ',
+    'Nothing is known about %s attack.  ': '关于%s的攻击方式一无所知。  ',
+    'The note here reads:\n\n': '字条上写着：\n\n',
+    'You are yet to encounter one.  ': '你尚未遇见过一个。  ',
+    'You are yet to encounter this foe.  ': '你尚未遇见过这个敌人。  ',
+    'You have encountered %d of these creatures, ': '你遇见过 %d 个这种生物，',
+    'You have encountered %d.  ': '你遇见过 %d 个。  ',
+    'You have encountered none of these creatures, ': '你从未见过这种生物，',
+    'You have encountered this foe.  ': '你遇见过这个敌人。  ',
+    'You have slain %d of the %d you have encountered.  ': '在你遇见的 %d 个当中，你已杀死 %d 个。  ',
+    'You have slain this foe.  ': '你杀死了这个敌人。  ',
+    'and it is not known to have been defeated.  ': '且从未有人击败过它。  ',
+    # 高分榜/墓碑（files.c display_single_score / print_tomb）
+    'Names of the Fallen': '陨落者名单',
+    '               Escaped the iron hells': '               逃出了钢铁地狱',
+    ' and brought back the light of Valinor': '，并带回了维林诺之光',
+    ' empty-handed': '，两手空空',
+    "               Lives still, deep within Angband's vaults": '               仍活着，深居安格班地库',
+    '               Slain by %s': '               死于%s',
+    ' during a daring escape': '，倒在了大胆逃亡途中',
+    '               after %s turns.': '               历经 %s 回合。',
+    '               after %s turns.  (%s)': '               历经 %s 回合。  (%s)',
+    '%3d. %5s ft  %s of %s': '%3d. %5s 英尺  %s，%s家族',
+    '     %5s ft  %s of %s': '     %5s 英尺  %s，%s家族',
+    ', who defeated Morgoth in his dark halls': '，他在黑暗殿堂中击败了魔苟斯',
+    ', who freed a Silmaril': '，他夺回了一颗精灵宝钻',
+    ', who freed two Silmarils': '，他夺回了两颗精灵宝钻',
+    ', who freed all three Silmarils': '，他夺回了全部三颗精灵宝钻',
+    ', who freed suspiciously many Silmarils': '，他夺回的精灵宝钻多得令人生疑',
+    '(from position %d)': '（从第 %d 名起）',
+    'You have been slain': '你已阵亡',
+    'You have escaped': '你已逃脱',
+    'You have escaped and kept your oath': '你已逃脱，并信守了誓言',
+    # 知识界面（cmd4.c）
+    'Knowledge - Artefacts': '知识 - 神器',
+    'Knowledge - Monsters': '知识 - 怪物',
+    'Knowledge - Objects': '知识 - 物品',
+    'Knowledge - Kills': '知识 - 击杀',
+    'Sym   Kills': '符号  击杀数',
+    '<dir>   recall   ESC': '<方向键>  查看详情   ESC',
+    'Idx': '索引',
+    'Dep': '深度',
+    'Rar': '稀有度',
+    'Kill counts': '击杀统计',
+    'People': '人类',
+    'Plants': '植物',
+    'Uniques': '唯一生物',
+    'Bats & Birds': '蝙蝠与鸟类',
+    'Canines': '犬类',
+    'Young Dragons': '幼龙',
+    'Great Dragons': '巨龙',
+    'Felines': '猫科',
+    'Giants': '巨人',
+    'Horrors': '恐魔',
+    'Insects': '昆虫',
+    'Young Spiders': '幼蛛',
+    'Spiders': '蜘蛛',
+    'Nameless Things': '无名之物',
+    'Orcs': '半兽人',
+    'Raukar': '劳卡',
+    'Serpents': '蛇类',
+    'Ancient Serpents': '远古巨蛇',
+    'Trolls': '巨魔',
+    'Vampires': '吸血鬼',
+    'Valar': '维拉',
+    'Creeping Shadows': '潜行暗影',
+    'Wights and Wraiths': '尸妖与幽魂',
+    'Herbs': '草药',
+    'Potions': '药水',
+    'Rings': '戒指',
+    'Amulets': '护身符',
+    'Staves': '法杖',
+    'Horns': '号角',
+    'Swords': '剑',
+    'Axes & Polearms': '斧与长柄武器',
+    'Blunt Weapons': '钝器',
+    'Diggers': '挖掘工具',
+    'Light Sources': '光源',
+    'Soft Armour': '轻型护甲',
+    'Mail': '锁甲',
+    'Shields': '盾牌',
+    'Cloaks': '斗篷',
+    'Gloves': '手套',
+    'Helms': '头盔',
+    'Crowns': '王冠',
+    'Boots': '靴子',
+    'Chests': '箱子',
+    # 逃脱/自杀/笔记等
+    'You escaped the Iron Hells on %s.': '你在 %s 逃出了钢铁地狱。',
+    'You returned empty handed.': '你两手空空地归来。',
+    "You brought back a Silmaril from Morgoth's crown!":
+        '你从魔苟斯的铁冠上带回了一颗精灵宝钻！',
+    "You brought back two Silmarils from Morgoth's crown!":
+        '你从魔苟斯的铁冠上带回了两颗精灵宝钻！',
+    "You brought back all three Silmarils from Morgoth's crown!":
+        '你从魔苟斯的铁冠上带回了全部三颗精灵宝钻！',
+    'You brought back so many Silmarils that people should be suspicious!':
+        '你带回了太多精灵宝钻，多得令人生疑！',
+    'You kept your oath to the very end.': '你始终不渝地信守着誓言。',
+    'You will be remembered always as a shameful oathbreaker.':
+        '你将永远作为可耻的背誓者被人铭记。',
+    'This will destroy the current character: are you sure? ':
+        '这将彻底销毁当前角色：确定吗？ ',
+    "Please verify ABORTING by typing the '@' sign: ":
+        "请输入 '@' 字符确认要中止： ",
+    'Examine which item? ': '检视哪件物品？ ',
+    'You have nothing to examine.': '你没有可以检视的物品。',
+    'You must choose a name.': '你必须选择一个名字。',
+    'Death': '死亡',
+    'ripe old age': '寿终正寝',
+    'own hand': '自己之手',
+    'their own hand': '自己的手',
+}
+
 # 人工校正：高频短标签与关键术语
 OVERRIDES = {
     # 主菜单
@@ -225,6 +358,8 @@ SETTINGS_OVERRIDES = {
 }
 OVERRIDES.update(SETTINGS_OVERRIDES)
 EXTRA_UI |= set(SETTINGS_OVERRIDES.keys())
+OVERRIDES.update(DESC_OVERRIDES)
+EXTRA_UI |= set(DESC_OVERRIDES.keys())
 
 NO_TRANSLATE = {
     # 角色信息底部提示行：按用户要求保留英文原版
@@ -455,7 +590,9 @@ def main():
 
     msg_entries = sorted((s, cache.get(s, s)) for s in msg if cache.get(s, s) != s)
     ui_entries = sorted((s, cache.get(s, s)) for s in ui if cache.get(s, s) != s)
+    desc_entries = sorted((s, DESC_OVERRIDES[s]) for s in DESC_OVERRIDES)
     print('translated msg entries', len(msg_entries), 'ui entries', len(ui_entries), flush=True)
+    print('desc entries', len(desc_entries), flush=True)
 
     out = []
     out.append('/* File: ui_zh.c - 运行时界面翻译表（自动生成） */')
@@ -470,6 +607,10 @@ def main():
     out.append(lookup_fn('ui_translate_msg', 'ui_msg_table'))
     out.append('')
     out.append(lookup_fn('ui_translate_ui', 'ui_ui_table'))
+    out.append('')
+    out.append(write_table('ui_desc_table', desc_entries))
+    out.append('')
+    out.append(lookup_fn('ui_translate_desc', 'ui_desc_table'))
     out.append('')
     open(OUT_C, 'w').write('\n'.join(out))
     print('wrote', OUT_C, flush=True)

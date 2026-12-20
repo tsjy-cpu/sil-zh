@@ -3352,8 +3352,16 @@ void text_out(cptr str) { text_out_c(TERM_WHITE, str); }
 /*
  * Output text to the screen (in color) or to a file depending on the
  * selected hook.
+ *
+ * Only translate complete sentences/paragraphs here: text_out() also
+ * receives fragments such as " a" and " and " that must stay untouched.
  */
-void text_out_c(byte a, cptr str) { text_out_hook(a, str); }
+void text_out_c(byte a, cptr str)
+{
+    if (text_out_hook == text_out_to_screen)
+        str = ui_translate_desc(str);
+    text_out_hook(a, str);
+}
 
 /*
  * Clear part of the screen
