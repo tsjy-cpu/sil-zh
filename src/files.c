@@ -4161,6 +4161,28 @@ void comma_number(char* output, size_t max, int number)
  */
 void atomonth(int number, char* output, size_t max)
 {
+    /* Chinese month names (GBK) for the score/tombstone date line */
+    if (sil_use_chinese)
+    {
+        switch (number)
+        {
+        case 1: strnfmt(output, max, "\322\273\324\302"); break;
+        case 2: strnfmt(output, max, "\266\376\324\302"); break;
+        case 3: strnfmt(output, max, "\310\375\324\302"); break;
+        case 4: strnfmt(output, max, "\313\304\324\302"); break;
+        case 5: strnfmt(output, max, "\316\345\324\302"); break;
+        case 6: strnfmt(output, max, "\301\371\324\302"); break;
+        case 7: strnfmt(output, max, "\306\337\324\302"); break;
+        case 8: strnfmt(output, max, "\260\313\324\302"); break;
+        case 9: strnfmt(output, max, "\276\305\324\302"); break;
+        case 10: strnfmt(output, max, "\312\256\324\302"); break;
+        case 11: strnfmt(output, max, "\266\254\324\302"); break;
+        case 12: strnfmt(output, max, "\300\260\324\302"); break;
+        }
+        if (number >= 1 && number <= 12)
+            return;
+    }
+
     switch (number)
     {
     case 1:
@@ -4240,16 +4262,16 @@ extern void display_single_score(
     /* Clean up standard encoded form of "when" */
     if ((*when == '@') && strlen(when) == 9)
     {
-        char month[4];
+        char month[16];
 
         strnfmt(month, sizeof(month), "%.2s", when + 5);
         atomonth(atoi(month), month, sizeof(month));
 
         if (*(when + 7) == '0')
-            strnfmt(tmp_val, sizeof(tmp_val), "%.1s %.3s %.4s", when + 8, month,
+            strnfmt(tmp_val, sizeof(tmp_val), sil_use_chinese ? "%.1s %s %.4s" : "%.1s %.3s %.4s", when + 8, month,
                 when + 1);
         else
-            strnfmt(tmp_val, sizeof(tmp_val), "%.2s %.3s %.4s", when + 7, month,
+            strnfmt(tmp_val, sizeof(tmp_val), sil_use_chinese ? "%.2s %s %.4s" : "%.2s %.3s %.4s", when + 7, month,
                 when + 1);
 
         when = tmp_val;

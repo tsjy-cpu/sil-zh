@@ -56,6 +56,7 @@ DESC_OVERRIDES = {
     'and it is not known to have been defeated.  ': '且从未有人击败过它。  ',
     # 高分榜/墓碑（files.c display_single_score / print_tomb）
     'Names of the Fallen': '陨落者名单',
+    '               Names of the Fallen': '               陨落者名单',
     '               Escaped the iron hells': '               逃出了钢铁地狱',
     ' and brought back the light of Valinor': '，并带回了维林诺之光',
     ' empty-handed': '，两手空空',
@@ -81,7 +82,6 @@ DESC_OVERRIDES = {
     'Knowledge - Objects': '知识 - 物品',
     'Knowledge - Kills': '知识 - 击杀',
     'Sym   Kills': '符号  击杀数',
-    '<dir>   recall   ESC': '<方向键>  查看详情   ESC',
     'Idx': '索引',
     'Dep': '深度',
     'Rar': '稀有度',
@@ -364,6 +364,10 @@ EXTRA_UI |= set(DESC_OVERRIDES.keys())
 NO_TRANSLATE = {
     # 角色信息底部提示行：按用户要求保留英文原版
     'notes   change name   save to a file   abilities   increase skills   ESC',
+    # 知识界面底部提示行：整句翻译会与分段高亮覆盖输出冲突，保持英文原版
+    '<dir>   recall   ESC',
+    '<dir>',
+    'recall',
 }
 
 TOKEN_RE = re.compile(r"(%[-+#0-9.*^']*(?:hh|h|ll|l|L|z|j|t)?[a-zA-Z%]|\n|\r|\t)")

@@ -1996,7 +1996,7 @@ void player_birth(void)
 
     char raw_date[25];
     char clean_date[25];
-    char month[4];
+    char month[16];
     time_t ct = time((time_t*)0);
 
     /* Create a new character */
@@ -2022,10 +2022,10 @@ void player_birth(void)
     atomonth(atoi(month), month, sizeof(month));
 
     if (*(raw_date + 7) == '0')
-        strnfmt(clean_date, sizeof(clean_date), "%.1s %.3s %.4s", raw_date + 8,
+        strnfmt(clean_date, sizeof(clean_date), sil_use_chinese ? "%.1s %s %.4s" : "%.1s %.3s %.4s", raw_date + 8,
             month, raw_date + 1);
     else
-        strnfmt(clean_date, sizeof(clean_date), "%.2s %.3s %.4s", raw_date + 7,
+        strnfmt(clean_date, sizeof(clean_date), sil_use_chinese ? "%.2s %s %.4s" : "%.2s %.3s %.4s", raw_date + 7,
             month, raw_date + 1);
 
     /* Add in "character start" information */
